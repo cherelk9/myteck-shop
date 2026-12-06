@@ -1,2 +1,1 @@
-import {ServiceShell,CreateStorePage} from "@/app/components/ServicePages";
-export default function Page(){return <ServiceShell><CreateStorePage/></ServiceShell>}
+import StoreWorkspace from "@/app/components/StoreWorkspace";import {ServiceShell} from "@/app/components/ServicePages";export default function Page(){return <ServiceShell><StoreWorkspace createOnly/></ServiceShell>}
