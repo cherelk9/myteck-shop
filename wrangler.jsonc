@@ -3,10 +3,22 @@
   "name": "myteck-shop",
   "main": ".open-next/worker.js",
   "compatibility_date": "2026-12-06",
-  "compatibility_flags": ["nodejs_compat"],
+  "compatibility_flags": [
+    "nodejs_compat"
+  ],
   "assets": {
     "directory": ".open-next/assets",
     "binding": "ASSETS"
   },
-  "observability": { "enabled": true }
+  "observability": {
+    "enabled": true
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "myteck-shop-db",
+      "database_id": "ca960fc5-5a98-4e2f-8f55-a2a8128c2ebf",
+      "migrations_dir": "migrations"
+    }
+  ]
 }
