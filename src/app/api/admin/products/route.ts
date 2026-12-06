@@ -68,7 +68,8 @@ export async function GET(request:Request){
   }
   await db.batch(statements);slots--;
  }
-\n const rows=await db.prepare(`SELECT p.id,p.store_id,p.name,p.description,p.price_minor,p.currency,p.stock_quantity,p.status,p.item_type,s.name AS store_name,c.name AS category_name,(SELECT source_url FROM product_images pi WHERE pi.product_id=p.id ORDER BY pi.sort_order LIMIT 1) AS image_url FROM products p JOIN stores s ON s.id=p.store_id LEFT JOIN categories c ON c.id=p.category_id ORDER BY p.created_at DESC LIMIT 250`).all();
+
+ const rows=await db.prepare(`SELECT p.id,p.store_id,p.name,p.description,p.price_minor,p.currency,p.stock_quantity,p.status,p.item_type,s.name AS store_name,c.name AS category_name,(SELECT source_url FROM product_images pi WHERE pi.product_id=p.id ORDER BY pi.sort_order LIMIT 1) AS image_url FROM products p JOIN stores s ON s.id=p.store_id LEFT JOIN categories c ON c.id=p.category_id ORDER BY p.created_at DESC LIMIT 250`).all();
  return json({products:rows.results});
 }
 export async function POST(request:Request){
