@@ -46,8 +46,8 @@ export function ServiceShell({children}:{children:React.ReactNode}){
    oscillator.frequency.setValueAtTime(740,now);
    oscillator.frequency.setValueAtTime(988,now+.11);
    gain.gain.setValueAtTime(.0001,now);
-   gain.gain.exponentialRampToValueAtTime(.075,now+.025);
-   gain.gain.setValueAtTime(.055,now+.12);
+   gain.gain.exponentialRampToValueAtTime(.19,now+.025);
+   gain.gain.setValueAtTime(.14,now+.12);
    gain.gain.exponentialRampToValueAtTime(.0001,now+.32);
    oscillator.connect(gain);gain.connect(ctx.destination);
    oscillator.start(now);oscillator.stop(now+.34);
