@@ -17,10 +17,13 @@ const encoder = new TextEncoder();
 const toHex = (bytes: Uint8Array) => Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
 const fromHex = (value: string) => new Uint8Array(value.match(/.{1,2}/g)?.map((x) => parseInt(x, 16)) ?? []);
 
+// Cloudflare Workers Web Crypto supports at most 100,000 PBKDF2 iterations.
+const PASSWORD_HASH_ITERATIONS = 100000;
+
 export async function hashPassword(password: string, saltHex?: string) {
   const salt = saltHex ? fromHex(saltHex) : crypto.getRandomValues(new Uint8Array(16));
   const key = await crypto.subtle.importKey("raw", encoder.encode(password), "PBKDF2", false, ["deriveBits"]);
-  const bits = await crypto.subtle.deriveBits({ name: "PBKDF2", hash: "SHA-256", salt, iterations: 210000 }, key, 256);
+  const bits = await crypto.subtle.deriveBits({ name: "PBKDF2", hash: "SHA-256", salt, iterations: PASSWORD_HASH_ITERATIONS }, key, 256);
   return { salt: toHex(salt), hash: toHex(new Uint8Array(bits)) };
 }
 
@@ -30,7 +33,7 @@ export async function digest(value: string) {
 
 export async function currentUser(request: Request) {
   const cookie = request.headers.get("cookie") ?? "";
-  const token = cookie.match(/(?:^|;\s*)myteck_session=([^;]+)/)?.[1];
+  const token = cookie.match(/(?:^|;\\s*)myteck_session=([^;]+)/)?.[1];
   if (!token) return null;
   const db = await getDb();
   return db.prepare(`SELECT u.id,u.email,u.full_name,u.phone FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.token_hash=? AND s.expires_at > datetime('now') AND u.is_active=1`)
