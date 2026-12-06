@@ -26,7 +26,7 @@ export async function POST(request: Request) {
   const collision = await db.prepare("SELECT id FROM stores WHERE slug=?").bind(slug).first();
   if (collision) return json({ error: "Ce nom de boutique est déjà pris. Essayez un nom différent." }, 409);
   const id = crypto.randomUUID();
-  const currency = body.currency === "XAF" ? "XAF" : "XAF";
+  const currency = "XAF";
   try {
     await db.batch([
       db.prepare("INSERT INTO stores (id,owner_user_id,name,slug,description,contact_email,contact_phone,currency,status) VALUES (?,?,?,?,?,?,?,?,'active')")
