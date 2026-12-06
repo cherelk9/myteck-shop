@@ -2,7 +2,11 @@ import { currentUser, getDb, json } from "@/lib/shop";
 
 export const dynamic = "force-dynamic";
 
-type AdminAuth = { user: NonNullable<Awaited<ReturnType<typeof currentUser>>>; response?: never } | { user?: never; response: Response };\n\nasync function requireAdmin(request: Request): Promise<AdminAuth> {
+type AdminAuth =
+  | { user: NonNullable<Awaited<ReturnType<typeof currentUser>>>; response?: never }
+  | { user?: never; response: Response };
+
+async function requireAdmin(request: Request): Promise<AdminAuth> {
   const user = await currentUser(request);
   if (!user) return { response: json({ error: "Connexion requise." }, 401) };
   if (user.role !== "admin") return { response: json({ error: "Accès réservé au propriétaire de Myteck Shop." }, 403) };
