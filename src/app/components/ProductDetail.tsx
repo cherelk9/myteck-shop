@@ -2,6 +2,7 @@
 import Link from "next/link";
 import {useEffect,useMemo,useState} from "react";
 import {addToCart} from "@/lib/local-store";
+import {playShopSound} from "@/lib/shop-audio";
 type Product={id:string;store_id:string;name:string;description:string|null;price_minor:number;compare_at_price_minor:number|null;currency:string;stock_quantity:number;store_name:string;store_slug:string;category_name?:string|null};
 type Image={id:string;url:string;alt_text:string|null;sort_order:number};
 type Variant={id:string;name:string;options_json:string;price_minor:number|null;stock_quantity:number};
@@ -17,7 +18,7 @@ export default function ProductDetail({productId}:{productId:string}){
  const chosen=(!colors.length&&!sizes.length?parsed.find(x=>x.variant.id===selectedVariantId):parsed.find(x=>(!colors.length||x.options.Couleur===selectedColor)&&(!sizes.length||x.options.Taille===selectedSize)))?.variant;
  const currentPrice=chosen?.price_minor??product?.price_minor??0;
  const colorHex=(name:string)=>colorMap[name.toLocaleLowerCase("fr")]||"#c7cad2";
- async function addProduct(){if(!product)return;await addToCart({productId:product.id,storeId:product.store_id,name:product.name,storeName:product.store_name,priceMinor:currentPrice,currency:product.currency,imageUrl:images[0]?.url||null});setCartNotice("Produit ajouté à votre panier. Il est conservé sur cet appareil.");}
+ async function addProduct(){if(!product)return;await addToCart({productId:product.id,storeId:product.store_id,name:product.name,storeName:product.store_name,priceMinor:currentPrice,currency:product.currency,imageUrl:images[0]?.url||null});if(localStorage.getItem("myteck-notification-sound")!=="off")void playShopSound();setCartNotice("Produit ajouté à votre panier. Il est conservé sur cet appareil.");}
  return <main className="product-detail-page">
   <nav className="product-breadcrumb"><Link href="/">Marketplace</Link><span>/</span><span>{product?.category_name||"Produit"}</span></nav>
   <Link href="/" className="detail-back">← Retour au catalogue</Link>
