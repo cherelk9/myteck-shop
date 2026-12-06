@@ -1,2 +1,1 @@
-import {ServiceShell,StoresPage} from "@/app/components/ServicePages";
-export default function Page(){return <ServiceShell><StoresPage/></ServiceShell>}
+import StoreWorkspace from "@/app/components/StoreWorkspace";import {ServiceShell} from "@/app/components/ServicePages";export default function Page(){return <ServiceShell><StoreWorkspace/></ServiceShell>}
