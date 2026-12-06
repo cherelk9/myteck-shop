@@ -7,11 +7,10 @@ export async function GET(request:Request){
  const stores=await db.prepare("SELECT store_id FROM store_memberships WHERE user_id=? AND status='active'").bind(user.id).all<{store_id:string}>();
  const ids=[...new Set(stores.results.map(x=>x.store_id))];
  const personal=await db.prepare("SELECT id,type,title,body,data_json,read_at,created_at FROM notifications WHERE user_id=? ORDER BY created_at DESC LIMIT 50").bind(user.id).all<NotificationRow>();
- const shared=ids.length?await db.prepare("SELECT id,type,title,body,data_json,read_at,created_at FROM notifications WHERE store_id IN ("+ids.map(() => "?").join(",")+") ORDER BY created_at DESC LIMIT 50").bind(...ids).all<NotificationRow>():{results:[] as NotificationRow[]};
+ const placeholders=ids.map(()=>" ?").join(",").replaceAll(" ","");
+ const shared=ids.length?await db.prepare("SELECT n.id,n.type,n.title,n.body,n.data_json,COALESCE(nr.read_at,n.read_at) AS read_at,n.created_at FROM notifications n LEFT JOIN notification_reads nr ON nr.notification_id=n.id AND nr.user_id=? WHERE n.store_id IN ("+placeholders+") ORDER BY n.created_at DESC LIMIT 50").bind(user.id,...ids).all<NotificationRow>():{results:[] as NotificationRow[]};
  const unique=new Map<string,NotificationRow>();
- for(const notification of [...personal.results,...shared.results]){
-  if(!unique.has(notification.id))unique.set(notification.id,notification);
- }
+ for(const n of [...personal.results,...shared.results])if(!unique.has(n.id))unique.set(n.id,n);
  const notifications=[...unique.values()].sort((a,b)=>String(b.created_at).localeCompare(String(a.created_at))).slice(0,75);
  return json({notifications});
 }
@@ -22,12 +21,13 @@ export async function PATCH(request:Request){
  const db=await getDb();
  const stores=await db.prepare("SELECT store_id FROM store_memberships WHERE user_id=? AND status='active'").bind(user.id).all<{store_id:string}>();
  const ids=[...new Set(stores.results.map(x=>x.store_id))];
+ const placeholders=ids.map(()=>" ?").join(",").replaceAll(" ","");
  if(body.all){
   await db.prepare("UPDATE notifications SET read_at=datetime('now') WHERE user_id=? AND read_at IS NULL").bind(user.id).run();
-  if(ids.length)await db.prepare("UPDATE notifications SET read_at=datetime('now') WHERE store_id IN ("+ids.map(() => "?").join(",")+") AND read_at IS NULL").bind(...ids).run();
+  if(ids.length)await db.prepare("INSERT INTO notification_reads(notification_id,user_id) SELECT id,? FROM notifications WHERE store_id IN ("+placeholders+") ON CONFLICT(notification_id,user_id) DO UPDATE SET read_at=datetime('now')").bind(user.id,...ids).run();
  }else{
   await db.prepare("UPDATE notifications SET read_at=datetime('now') WHERE id=? AND user_id=?").bind(body.id,user.id).run();
-  if(ids.length)await db.prepare("UPDATE notifications SET read_at=datetime('now') WHERE id=? AND store_id IN ("+ids.map(() => "?").join(",")+")").bind(body.id,...ids).run();
+  if(ids.length)await db.prepare("INSERT INTO notification_reads(notification_id,user_id) SELECT id,? FROM notifications WHERE id=? AND store_id IN ("+placeholders+") ON CONFLICT(notification_id,user_id) DO UPDATE SET read_at=datetime('now')").bind(user.id,body.id,...ids).run();
  }
  return json({updated:true});
 }

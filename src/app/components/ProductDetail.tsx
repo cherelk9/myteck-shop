@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import {useEffect,useMemo,useState} from "react";
+import {addToCart} from "@/lib/local-store";
 type Product={id:string;store_id:string;name:string;description:string|null;price_minor:number;compare_at_price_minor:number|null;currency:string;stock_quantity:number;store_name:string;store_slug:string;category_name?:string|null};
 type Image={id:string;url:string;alt_text:string|null;sort_order:number};
 type Variant={id:string;name:string;options_json:string;price_minor:number|null;stock_quantity:number};
@@ -8,7 +9,7 @@ const api=async<T,>(url:string):Promise<T>=>{const r=await fetch(url,{credential
 const money=(n:number,c="XAF")=>new Intl.NumberFormat("fr-FR",{style:"currency",currency:c,maximumFractionDigits:0}).format(n/100);
 const colorMap:Record<string,string>={noir:"#202124",blanc:"#f5f5f2",rouge:"#e34b4b",bleu:"#4779d4",vert:"#3e9a69",jaune:"#edc84a",rose:"#e78eb1",orange:"#ef9348",gris:"#9ca3af",marron:"#8b6044",violet:"#9365c5"};
 export default function ProductDetail({productId}:{productId:string}){
- const [product,setProduct]=useState<Product|null>(null),[images,setImages]=useState<Image[]>([]),[variants,setVariants]=useState<Variant[]>([]),[active,setActive]=useState(0),[selectedColor,setSelectedColor]=useState(""),[selectedSize,setSelectedSize]=useState(""),[selectedVariantId,setSelectedVariantId]=useState(""),[error,setError]=useState(""),[loading,setLoading]=useState(true);
+ const [product,setProduct]=useState<Product|null>(null),[images,setImages]=useState<Image[]>([]),[variants,setVariants]=useState<Variant[]>([]),[active,setActive]=useState(0),[selectedColor,setSelectedColor]=useState(""),[selectedSize,setSelectedSize]=useState(""),[selectedVariantId,setSelectedVariantId]=useState(""),[error,setError]=useState(""),[loading,setLoading]=useState(true),[cartNotice,setCartNotice]=useState("");
  useEffect(()=>{api<{product:Product;images:Image[];variants:Variant[]}>(`/api/products/${productId}`).then(d=>{setProduct(d.product);setImages(d.images);setVariants(d.variants);const opts=d.variants.map(v=>{try{return JSON.parse(v.options_json||"{}") as Record<string,string>}catch{return {}}});setSelectedColor(opts.find(o=>o.Couleur)?.Couleur||"");setSelectedSize(opts.find(o=>o.Taille)?.Taille||"");setSelectedVariantId(d.variants[0]?.id||"")}).catch(e=>setError(e.message)).finally(()=>setLoading(false))},[productId]);
  const parsed=useMemo(()=>variants.map(v=>{try{return {variant:v,options:JSON.parse(v.options_json||"{}") as Record<string,string>}}catch{return {variant:v,options:{}}}}),[variants]);
  const colors=Array.from(new Set(parsed.map(x=>x.options.Couleur).filter(Boolean)));
@@ -16,6 +17,7 @@ export default function ProductDetail({productId}:{productId:string}){
  const chosen=(!colors.length&&!sizes.length?parsed.find(x=>x.variant.id===selectedVariantId):parsed.find(x=>(!colors.length||x.options.Couleur===selectedColor)&&(!sizes.length||x.options.Taille===selectedSize)))?.variant;
  const currentPrice=chosen?.price_minor??product?.price_minor??0;
  const colorHex=(name:string)=>colorMap[name.toLocaleLowerCase("fr")]||"#c7cad2";
+ async function addProduct(){if(!product)return;await addToCart({productId:product.id,storeId:product.store_id,name:product.name,storeName:product.store_name,priceMinor:currentPrice,currency:product.currency,imageUrl:images[0]?.url||null});setCartNotice("Produit ajouté à votre panier. Il est conservé sur cet appareil.");}
  return <main className="product-detail-page">
   <nav className="product-breadcrumb"><Link href="/">Marketplace</Link><span>/</span><span>{product?.category_name||"Produit"}</span></nav>
   <Link href="/" className="detail-back">← Retour au catalogue</Link>
@@ -38,7 +40,8 @@ export default function ProductDetail({productId}:{productId:string}){
      {sizes.length>0&&<div className="detail-variants"><div className="variant-heading"><b>Taille / format</b><span>{selectedSize||"Choisir"}</span></div><div className="size-options">{sizes.map(s=><button type="button" key={s} className={selectedSize===s?"active":""} onClick={()=>setSelectedSize(s)}>{s}</button>)}</div></div>}
      {variants.length>0&&!colors.length&&!sizes.length&&<div className="detail-variants"><b>Options disponibles</b><div className="variant-pills">{variants.map(v=><button type="button" key={v.id} className={chosen?.id===v.id?"active":""} onClick={()=>setSelectedVariantId(v.id)}>{v.name}</button>)}</div></div>}
      {chosen&&<p className="variant-stock-note">Variante sélectionnée : {chosen.name} · {chosen.stock_quantity} disponible(s)</p>}
-     <div className="detail-actions"><Link className="discover" href={`/messages?store=${product.store_id}`}>Contacter la boutique <span>↗</span></Link><Link className="detail-store-link" href="/stores">Découvrir les boutiques →</Link></div>
+     <div className="detail-actions"><button type="button" className="discover" onClick={()=>void addProduct()}>Ajouter au panier <span>＋</span></button><Link className="detail-store-link" href={`/messages?store=${product.store_id}`}>Contacter la boutique <span>↗</span></Link><Link className="detail-store-link" href="/stores">Découvrir les boutiques →</Link></div>
+     {cartNotice&&<p className="notice" role="status">{cartNotice} <Link href="/cart">Voir le panier →</Link></p>}
      <div className="product-detail-meta"><span>Référence : {product.id.slice(0,8).toUpperCase()}</span><span>Vendeur : {product.store_name}</span></div>
      <small className="detail-note">Les commandes et le paiement restent soumis aux options actuellement disponibles sur Myteck Shop.</small>
     </section>

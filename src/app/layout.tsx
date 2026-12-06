@@ -5,11 +5,13 @@ export const metadata: Metadata = {
   title: "Myteck Shop",
   description: "Une nouvelle expérience de commerce, simple et élégante.",
   applicationName: "Myteck Shop",
-  manifest: "/manifest.webmanifest"
+  manifest: "/manifest.webmanifest",
+  appleWebApp: { capable: true, statusBarStyle: "default", title: "Myteck Shop" },
+  icons: { icon: "/icon.svg", apple: "/icon.svg" }
 };
 
 export const viewport: Viewport = {
-  themeColor: "#f7f7f5",
+  themeColor: "#5965e8",
   width: "device-width",
   initialScale: 1
 };
