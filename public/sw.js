@@ -1,5 +1,5 @@
 const VERSION = "myteck-shop-pwa-v2";
-const APP_SHELL = ["/", "/manifest.webmanifest", "/icon.svg"];
+const APP_SHELL = ["/", "/cart", "/manifest.webmanifest", "/icon.svg"];
 const API_CACHE = "myteck-shop-api-v2";
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(VERSION).then(cache => cache.addAll(APP_SHELL)).then(() => self.skipWaiting()));
@@ -20,7 +20,7 @@ self.addEventListener("fetch", event => {
       const cache = await caches.open(API_CACHE);
       try {
         const response = await fetch(request);
-        if (response.ok && (["/api/catalog", "/api/categories"].includes(url.pathname) || url.pathname.startsWith("/api/images/") || url.pathname.startsWith("/api/store-logo/"))) await cache.put(request, response.clone());
+        if (response.ok && (["/api/catalog", "/api/categories"].includes(url.pathname) || url.pathname.startsWith("/api/images/") || url.pathname.startsWith("/api/store-logo/") || url.pathname.startsWith("/api/products/"))) await cache.put(request, response.clone());
         return response;
       } catch {
         return (await cache.match(request)) || Response.json({error:"Hors connexion. Les données précédemment enregistrées restent accessibles."},{status:503});
