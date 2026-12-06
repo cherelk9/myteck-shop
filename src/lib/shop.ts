@@ -36,8 +36,8 @@ export async function currentUser(request: Request) {
   const token = cookie.match(/(?:^|;\\s*)myteck_session=([^;]+)/)?.[1];
   if (!token) return null;
   const db = await getDb();
-  return db.prepare(`SELECT u.id,u.email,u.full_name,u.phone FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.token_hash=? AND s.expires_at > datetime('now') AND u.is_active=1`)
-    .bind(await digest(decodeURIComponent(token))).first<{ id: string; email: string; full_name: string; phone: string | null }>();
+  return db.prepare(`SELECT u.id,u.email,u.full_name,u.phone,u.role FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.token_hash=? AND s.expires_at > datetime('now') AND u.is_active=1`)
+    .bind(await digest(decodeURIComponent(token))).first<{ id: string; email: string; full_name: string; phone: string | null; role: string }>();
 }
 
 export function sessionCookie(token: string) {
