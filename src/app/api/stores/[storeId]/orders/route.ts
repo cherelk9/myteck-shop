@@ -1,6 +1,10 @@
 import { currentUser,getDb,json } from "@/lib/shop";
 export const dynamic="force-dynamic";
 type Ctx={params:Promise<{storeId:string}>};
+export async function GET(request:Request,ctx:Ctx){const user=await currentUser(request);if(!user)return json({error:"Connexion requise."},401);const {storeId}=await ctx.params;const db=await getDb();const member=await db.prepare("SELECT 1 FROM store_memberships WHERE store_id=? AND user_id=? AND status='active' AND role IN ('owner','admin','manager','staff')").bind(storeId,user.id).first();if(!member)return json({error:"Accès refusé."},403);const rows=await db.prepare("SELECT id,order_number,customer_name,customer_phone,total_minor,currency,status,payment_status,created_at,confirmed_at,invoice_id FROM orders WHERE store_id=? ORDER BY created_at DESC LIMIT 100").bind(storeId).all();return json({orders:rows.results});}
+import { currentUser,getDb,json } from "@/lib/shop";
+export const dynamic="force-dynamic";
+type Ctx={params:Promise<{storeId:string}>};
 export async function POST(request:Request,ctx:Ctx){
  const user=await currentUser(request);if(!user)return json({error:"Connectez-vous pour commander."},401);
  const {storeId}=await ctx.params;const db=await getDb();
