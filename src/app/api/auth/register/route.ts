@@ -11,7 +11,7 @@ export async function POST(request: Request) {
     const email = body.email?.trim().toLowerCase();
     const fullName = body.fullName?.trim();
     const password = body.password ?? "";
-    if (!email || !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email) || !fullName || password.length < 10) {
+    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !fullName || password.length < 10) {
       return json({ error: "Renseignez un nom, un e-mail valide et un mot de passe de 10 caractères minimum." }, 400);
     }
     stage = "database";
@@ -38,5 +38,5 @@ export async function POST(request: Request) {
 function toBase64Url(bytes: Uint8Array) {
   let binary = "";
   bytes.forEach((b) => { binary += String.fromCharCode(b); });
-  return btoa(binary).replace(/\\+/g, "-").replace(/\\//g, "_").replace(/=+$/g, "");
+  return btoa(binary).split("+").join("-").split("/").join("_").replace(/=+$/g, "");
 }
