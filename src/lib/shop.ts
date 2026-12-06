@@ -6,7 +6,7 @@ type Statement = {
   all<T = Record<string, unknown>>(): Promise<{ results: T[] }>;
   run(): Promise<unknown>;
 };
-type Database = { prepare(sql: string): Statement };
+type Database = { prepare(sql: string): Statement; batch<T = unknown>(statements: Statement[]): Promise<T[]> };
 
 export async function getDb() {
   const { env } = getCloudflareContext();
@@ -33,7 +33,7 @@ export async function digest(value: string) {
 
 export async function currentUser(request: Request) {
   const cookie = request.headers.get("cookie") ?? "";
-  const token = cookie.match(/(?:^|;\\s*)myteck_session=([^;]+)/)?.[1];
+  const token = cookie.match(/(?:^|;\s*)myteck_session=([^;]+)/)?.[1];
   if (!token) return null;
   const db = await getDb();
   return db.prepare(`SELECT u.id,u.email,u.full_name,u.phone,u.role FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.token_hash=? AND s.expires_at > datetime('now') AND u.is_active=1`)
