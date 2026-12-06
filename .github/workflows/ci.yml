@@ -18,18 +18,44 @@ jobs:
   quality:
     name: Quality gates
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Install
-        run: npm install
+
+      # Reuse npm's downloaded package cache even though this repository
+      # currently has no committed package-lock.json.
+      - name: Restore npm cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.npm
+          key: shop-npm-${{ runner.os }}-${{ hashFiles('package.json') }}
+          restore-keys: |
+            shop-npm-${{ runner.os }}-
+
+      # Reuse Next.js compiler cache between commits.
+      - name: Restore Next.js build cache
+        uses: actions/cache@v4
+        with:
+          path: .next/cache
+          key: shop-next-${{ runner.os }}-${{ hashFiles('package.json') }}-${{ github.sha }}
+          restore-keys: |
+            shop-next-${{ runner.os }}-${{ hashFiles('package.json') }}-
+            shop-next-${{ runner.os }}-
+
+      - name: Install dependencies
+        run: npm install --prefer-offline --no-audit --no-fund
+
       - name: Lint
         run: npm run lint
+
       - name: Type check
         run: npm run typecheck
+
       - name: Build for Cloudflare
         run: npx opennextjs-cloudflare build
