@@ -33,26 +33,3 @@ jobs:
         run: npm run typecheck
       - name: Build for Cloudflare
         run: npx opennextjs-cloudflare build
-
-  deploy:
-    name: Deploy to Cloudflare
-    needs: quality
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-      - name: Setup Node
-        uses: actions/setup-node@v4
-        with:
-          node-version: 22
-      - name: Install
-        run: npm install
-      - name: Build OpenNext Worker
-        run: npx opennextjs-cloudflare build
-      - name: Deploy Worker
-        uses: cloudflare/wrangler-action@v3
-        with:
-          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          accountId: 698e35d8e600bb02ba6d5f832de6d159
-          command: deploy
