@@ -1,61 +1,35 @@
 "use client";
-
 import Link from "next/link";
-import { useEffect, useState } from "react";
-
-type UserRow = { id: string; email: string; full_name: string; role: string; is_active: number; created_at: string };
-type StoreRow = { id: string; name: string; slug: string; status: string; currency: string; owner_email: string | null; product_count: number; order_count: number };
-type Dashboard = { owner: { email: string; role: string }; metrics: { users: number; stores: number; products: number; orders: number }; users: UserRow[]; stores: StoreRow[] };
-
-async function request<T>(url: string, init?: RequestInit): Promise<T> {
-  const response = await fetch(url, { ...init, credentials: "same-origin", headers: { "Content-Type": "application/json", ...init?.headers } });
-  const data = await response.json().catch(() => ({}));
-  if (!response.ok) throw new Error(data.error || "Une erreur est survenue.");
-  return data as T;
-}
-
-export default function AdminPage() {
-  const [data, setData] = useState<Dashboard | null>(null);
-  const [error, setError] = useState("");
-  const [busy, setBusy] = useState("");
-  const [filter, setFilter] = useState("");
-  async function refresh() {
-    try { setData(await request<Dashboard>("/api/admin")); setError(""); }
-    catch (e) { setError(e instanceof Error ? e.message : "Accès impossible."); }
-  }
-  useEffect(() => { void refresh(); }, []);
-  async function updateUser(user: UserRow, patch: { role?: string; isActive?: boolean }) {
-    setBusy(user.id); setError("");
-    try { await request("/api/admin", { method: "PATCH", body: JSON.stringify({ userId: user.id, ...patch }) }); await refresh(); }
-    catch (e) { setError(e instanceof Error ? e.message : "Modification impossible."); }
-    finally { setBusy(""); }
-  }
-  const visibleUsers = (data?.users || []).filter(u => (u.email + " " + u.full_name).toLowerCase().includes(filter.toLowerCase()));
-  return <main style={{ minHeight: "100vh", padding: "clamp(18px,4vw,48px)", background: "#f5f6f8", color: "#18202b" }}>
-    <header style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 16, flexWrap: "wrap", marginBottom: 28 }}>
-      <div><p style={{ color: "#5965d8", fontWeight: 800, letterSpacing: 2, fontSize: 12 }}>MYTECK SHOP · CONTRÔLE TOTAL</p><h1 style={{ fontSize: "clamp(28px,5vw,42px)", margin: 0 }}>Administration propriétaire</h1><p style={{ color: "#667085" }}>Connecté en tant que {data?.owner.email || "vérification…"}</p></div>
-      <Link href="/" style={{ padding: "12px 18px", background: "#202b45", color: "white", borderRadius: 12, textDecoration: "none" }}>← Retour à la boutique</Link>
-    </header>
-    {error && <p role="alert" style={{ padding: 14, background: "#fee4e2", color: "#912018", borderRadius: 12 }}>{error}</p>}
-    {!data && !error && <p>Chargement des données sécurisées…</p>}
-    {data && <>
-      <section style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(150px,1fr))", gap: 14, marginBottom: 30 }}>
-        {Object.entries(data.metrics).map(([key, value]) => <article key={key} style={{ padding: 20, background: "white", borderRadius: 18, boxShadow: "0 4px 18px #18202b0b" }}><small style={{ color: "#667085", textTransform: "uppercase" }}>{({ users: "Comptes", stores: "Boutiques", products: "Articles", orders: "Commandes" } as Record<string,string>)[key]}</small><strong style={{ display: "block", fontSize: 32 }}>{value}</strong></article>)}
-      </section>
-      <section style={{ background: "white", borderRadius: 18, padding: 20, marginBottom: 24, overflowX: "auto" }}>
-        <h2>Comptes utilisateurs</h2><input value={filter} onChange={e=>setFilter(e.target.value)} placeholder="Rechercher un compte…" style={{ width: "100%", maxWidth: 420, padding: 12, border: "1px solid #d0d5dd", borderRadius: 10, marginBottom: 16 }} />
-        <table style={{ width: "100%", minWidth: 680, borderCollapse: "collapse", textAlign: "left" }}><thead><tr>{["Utilisateur","Rôle global","Statut","Actions"].map(h=><th key={h} style={{ padding: 10, borderBottom: "1px solid #eaecf0" }}>{h}</th>)}</tr></thead><tbody>
-          {visibleUsers.map(u=><tr key={u.id}><td style={{ padding: 10, borderBottom: "1px solid #f0f1f3" }}><strong>{u.full_name}</strong><br/><small>{u.email}</small></td><td style={{ padding: 10 }}>{u.role}</td><td style={{ padding: 10 }}>{u.is_active ? "Actif" : "Désactivé"}</td><td style={{ padding: 10, display: "flex", gap: 8, flexWrap: "wrap" }}>
-            {u.role !== "admin" ? <button disabled={busy===u.id} onClick={()=>updateUser(u,{role:"admin"})}>Promouvoir admin</button> : <button disabled={busy===u.id || u.email===data.owner.email} onClick={()=>updateUser(u,{role:"customer"})}>Retirer admin</button>}
-            {u.is_active ? <button disabled={busy===u.id || u.email===data.owner.email} onClick={()=>updateUser(u,{isActive:false})}>Désactiver</button> : <button disabled={busy===u.id} onClick={()=>updateUser(u,{isActive:true})}>Réactiver</button>}
-          </td></tr>)}
-        </tbody></table>
-      </section>
-      <section style={{ background: "white", borderRadius: 18, padding: 20, overflowX: "auto" }}>
-        <h2>Toutes les boutiques</h2><table style={{ width: "100%", minWidth: 620, borderCollapse: "collapse", textAlign: "left" }}><thead><tr>{["Boutique","Propriétaire","État","Articles","Commandes"].map(h=><th key={h} style={{ padding: 10, borderBottom: "1px solid #eaecf0" }}>{h}</th>)}</tr></thead><tbody>
-          {data.stores.map(s=><tr key={s.id}><td style={{ padding: 10, borderBottom: "1px solid #f0f1f3" }}><strong>{s.name}</strong><br/><small>/{s.slug}</small></td><td style={{ padding: 10 }}>{s.owner_email || "—"}</td><td style={{ padding: 10 }}>{s.status}</td><td style={{ padding: 10 }}>{s.product_count}</td><td style={{ padding: 10 }}>{s.order_count}</td></tr>)}
-        </tbody></table>
-      </section>
-    </>}
-  </main>;
+import {useEffect,useState} from "react";
+type UserRow={id:string;email:string;full_name:string;role:string;is_active:number;created_at:string};
+type StoreRow={id:string;name:string;slug:string;status:string;currency:string;owner_email:string|null;product_count:number;order_count:number};
+type ProductRow={id:string;store_id:string;name:string;description:string|null;price_minor:number;currency:string;stock_quantity:number;status:string;item_type:string;store_name:string;image_url:string|null};
+type Dashboard={owner:{email:string;role:string};metrics:{users:number;stores:number;products:number;orders:number};users:UserRow[];stores:StoreRow[]};
+async function request<T>(url:string,init?:RequestInit):Promise<T>{const r=await fetch(url,{...init,credentials:"same-origin",headers:{"Content-Type":"application/json",...init?.headers}});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||"Une erreur est survenue.");return d as T;}
+const money=(n:number,c="XAF")=>new Intl.NumberFormat("fr-FR",{style:"currency",currency:c,maximumFractionDigits:0}).format(n/100);
+export default function AdminPage(){
+ const [data,setData]=useState<Dashboard|null>(null),[products,setProducts]=useState<ProductRow[]>([]),[error,setError]=useState(""),[busy,setBusy]=useState(""),[filter,setFilter]=useState("");
+ const [storeId,setStoreId]=useState(""),[name,setName]=useState(""),[description,setDescription]=useState(""),[price,setPrice]=useState(""),[stock,setStock]=useState("5"),[imageUrl,setImageUrl]=useState("");
+ async function refresh(){try{const p=await request<{products:ProductRow[]}>("/api/admin/products");const d=await request<Dashboard>("/api/admin");setData(d);setProducts(p.products);setStoreId(v=>v||d.stores[0]?.id||"");setError("");}catch(e){setError(e instanceof Error?e.message:"Chargement impossible.");}}
+ useEffect(()=>{void refresh();},[]);
+ async function updateUser(u:UserRow,patch:{role?:string;isActive?:boolean}){setBusy(u.id);try{await request("/api/admin",{method:"PATCH",body:JSON.stringify({userId:u.id,...patch})});await refresh();}catch(e){setError(e instanceof Error?e.message:"Modification impossible.");}finally{setBusy("");}}
+ async function addProduct(e:React.FormEvent){e.preventDefault();setBusy("product");setError("");try{await request("/api/admin/products",{method:"POST",body:JSON.stringify({storeId,name,description,price:Number(price),stock:Number(stock),imageUrl})});setName("");setDescription("");setPrice("");setStock("5");setImageUrl("");await refresh();}catch(e){setError(e instanceof Error?e.message:"Ajout impossible.");}finally{setBusy("");}}
+ const visible=(data?.users||[]).filter(u=>(u.email+" "+u.full_name).toLowerCase().includes(filter.toLowerCase()));
+ return <main className="admin-dashboard"><header className="admin-head"><div><p className="eyebrow">MYTECK SHOP · ESPACE PROPRIÉTAIRE</p><h1>Dashboard</h1><p>Connecté : {data?.owner.email||"vérification…"}</p></div><Link href="/">← Retour au marketplace</Link></header>
+ {error&&<p className="error" role="alert">{error}</p>}{!data&&!error&&<p>Chargement des données sécurisées…</p>}
+ {data&&<><section className="admin-stats">{Object.entries(data.metrics).map(([k,v])=><article key={k}><small>{{users:"Comptes",stores:"Boutiques",products:"Produits",orders:"Commandes"}[k as "users"|"stores"|"products"|"orders"]}</small><strong>{v}</strong></article>)}</section>
+ <section className="admin-card"><div className="admin-section-title"><div><p className="eyebrow">CATALOGUE</p><h2>Ajouter un produit</h2></div><span>Formule gratuite · 20 produits maximum par boutique</span></div>
+ {data.stores.length===0?<p>Aucune boutique active. Crée d’abord ta boutique depuis « Créer une boutique », puis reviens ici.</p>:<form className="admin-product-form" onSubmit={addProduct}>
+ <label>Boutique<select required value={storeId} onChange={e=>setStoreId(e.target.value)}>{data.stores.map(s=><option key={s.id} value={s.id}>{s.name}</option>)}</select></label>
+ <label>Titre du produit<input required maxLength={140} value={name} onChange={e=>setName(e.target.value)} placeholder="Ex. Smartphone Android"/></label>
+ <label>Prix (XAF)<input required type="number" min="0" value={price} onChange={e=>setPrice(e.target.value)} placeholder="Ex. 85000"/></label>
+ <label>Stock initial<input required type="number" min="0" value={stock} onChange={e=>setStock(e.target.value)}/></label>
+ <label className="admin-wide">Description<textarea rows={3} maxLength={2000} value={description} onChange={e=>setDescription(e.target.value)} placeholder="Caractéristiques et avantages du produit…"/></label>
+ <label className="admin-wide">Lien de l’image (URL)<input type="url" value={imageUrl} onChange={e=>setImageUrl(e.target.value)} placeholder="https://exemple.com/image.jpg"/>{imageUrl&&<img className="admin-image-preview" src={imageUrl} alt="Aperçu du produit" onError={e=>{e.currentTarget.style.display="none"}}/>}</label>
+ <button className="discover" disabled={busy==="product"||!storeId}>{busy==="product"?"Enregistrement…":"Ajouter au catalogue"}</button></form>}</section>
+ <section className="admin-card"><div className="admin-section-title"><div><p className="eyebrow">APERÇU PUBLIC</p><h2>Produits du marketplace ({products.length})</h2></div></div>
+ {products.length?<div className="admin-product-grid">{products.map(p=><article key={p.id} className="admin-product-card">{p.image_url?<img src={p.image_url} alt={p.name}/>:<div className="admin-no-image">Image non renseignée</div>}<small>{p.store_name} · {p.status}</small><h3>{p.name}</h3><p>{p.description||"Aucune description."}</p><strong>{money(p.price_minor,p.currency)}</strong><span>Stock : {p.stock_quantity}</span><Link href="/">Voir sur le marketplace ↗</Link></article>)}</div>:<p>Aucun produit pour le moment. Ajoute les premiers articles avec le formulaire ci-dessus.</p>}</section>
+ <section className="admin-card"><h2>Comptes utilisateurs</h2><input className="admin-filter" value={filter} onChange={e=>setFilter(e.target.value)} placeholder="Rechercher un compte…"/><div className="admin-table-wrap"><table><thead><tr><th>Utilisateur</th><th>Rôle</th><th>Statut</th><th>Actions</th></tr></thead><tbody>{visible.map(u=><tr key={u.id}><td><b>{u.full_name}</b><small>{u.email}</small></td><td>{u.role}</td><td>{u.is_active?"Actif":"Désactivé"}</td><td><div className="admin-actions">{u.role!=="admin"?<button disabled={busy===u.id} onClick={()=>updateUser(u,{role:"admin"})}>Promouvoir admin</button>:<button disabled={busy===u.id||u.email===data.owner.email} onClick={()=>updateUser(u,{role:"customer"})}>Retirer admin</button>}{u.is_active?<button disabled={busy===u.id||u.email===data.owner.email} onClick={()=>updateUser(u,{isActive:false})}>Désactiver</button>:<button disabled={busy===u.id} onClick={()=>updateUser(u,{isActive:true})}>Réactiver</button>}</div></td></tr>)}</tbody></table></div></section>
+ <section className="admin-card"><h2>Toutes les boutiques</h2><div className="admin-table-wrap"><table><thead><tr><th>Boutique</th><th>Propriétaire</th><th>État</th><th>Produits</th><th>Commandes</th></tr></thead><tbody>{data.stores.map(s=><tr key={s.id}><td><b>{s.name}</b><small>/{s.slug}</small></td><td>{s.owner_email||"—"}</td><td>{s.status}</td><td>{s.product_count}</td><td>{s.order_count}</td></tr>)}</tbody></table></div></section></>}
+ </main>;
 }
