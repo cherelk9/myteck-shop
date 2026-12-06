@@ -1,24 +1,24 @@
-import Link from "next/link";
-
-export default function HomePage() {
-  return (
-    <main className="shell">
-      <nav className="nav">
-        <Link className="brand" href="/" aria-label="Myteck Shop accueil">myteck<span>shop</span></Link>
-        <span className="nav-note">Le commerce, en toute simplicité.</span>
-        <button className="cart" type="button" aria-label="Panier">Panier <span>0</span></button>
-      </nav>
-      <section className="hero">
-        <p className="eyebrow">BIENVENUE CHEZ MYTECK</p>
-        <h1>Tout ce que vous aimez.<br /><em>Au même endroit.</em></h1>
-        <p className="intro">Une sélection pensée pour votre quotidien. Découvrez bientôt une nouvelle façon de faire vos achats.</p>
-        <a className="discover" href="#univers">Découvrir la boutique <span aria-hidden="true">↗</span></a>
-      </section>
-      <section className="univers" id="univers">
-        <div><p className="eyebrow">LA BOUTIQUE</p><h2>Vos univers, réunis.</h2></div>
-        <p className="coming">La boutique se prépare avec soin.<br />Les premiers produits arrivent bientôt.</p>
-      </section>
-      <footer>© {new Date().getFullYear()} Myteck Shop <span>Conçu pour tous vos écrans.</span></footer>
-    </main>
-  );
+"use client";
+import { useEffect, useState } from "react";
+type User={id:string;email:string;full_name:string};
+type Store={id:string;name:string;slug:string;item_count:number};
+type Product={id:string;name:string;price_minor:number;currency:string;stock_quantity:number;item_type:string};
+async function call<T>(url:string,options?:RequestInit):Promise<T>{const r=await fetch(url,{...options,credentials:"same-origin",headers:{"Content-Type":"application/json",...options?.headers}});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||"Erreur");return d as T;}
+export default function HomePage(){
+ const [user,setUser]=useState<User|null>(null),[stores,setStores]=useState<Store[]>([]),[store,setStore]=useState(""),[items,setItems]=useState<Product[]>([]),[register,setRegister]=useState(true),[error,setError]=useState(""),[message,setMessage]=useState(""),[busy,setBusy]=useState(false);
+ const [name,setName]=useState(""),[email,setEmail]=useState(""),[password,setPassword]=useState(""),[shopName,setShopName]=useState(""),[itemName,setItemName]=useState(""),[price,setPrice]=useState(""),[stock,setStock]=useState("0"),[kind,setKind]=useState("product");
+ async function refreshStores(){const d=await call<{stores:Store[]}>("/api/stores");setStores(d.stores);if(!store&&d.stores[0])setStore(d.stores[0].id);}
+ async function refreshItems(id:string){const d=await call<{products:Product[]}>(`/api/stores/${id}/products`);setItems(d.products);}
+ useEffect(()=>{call<{user:User}>("/api/auth/me").then(async d=>{setUser(d.user);const s=await call<{stores:Store[]}>("/api/stores");setStores(s.stores);if(s.stores[0])setStore(s.stores[0].id);}).catch(()=>{});},[]);
+ useEffect(()=>{if(store)refreshItems(store).catch(e=>setError(e.message));},[store]);
+ async function authenticate(e:React.FormEvent){e.preventDefault();setBusy(true);setError("");try{const d=await call<{user:User}>(register?"/api/auth/register":"/api/auth/login",{method:"POST",body:JSON.stringify({fullName:name,email,password})});setUser(d.user);await refreshStores();setMessage("Bienvenue sur Myteck Shop.");}catch(e){setError(e instanceof Error?e.message:"Connexion impossible.");}finally{setBusy(false);}}
+ async function createShop(e:React.FormEvent){e.preventDefault();setBusy(true);setError("");try{await call("/api/stores",{method:"POST",body:JSON.stringify({name:shopName})});setShopName("");await refreshStores();setMessage("Boutique créée avec la formule gratuite.");}catch(e){setError(e instanceof Error?e.message:"Création impossible.");}finally{setBusy(false);}}
+ async function addItem(e:React.FormEvent){e.preventDefault();setBusy(true);setError("");try{await call(`/api/stores/${store}/products`,{method:"POST",body:JSON.stringify({name:itemName,price:Number(price),stock:Number(stock),type:kind})});setItemName("");setPrice("");await refreshItems(store);setMessage("Article enregistré.");}catch(e){setError(e instanceof Error?e.message:"Ajout impossible.");}finally{setBusy(false);}}
+ async function logout(){await call("/api/auth/logout",{method:"POST",body:"{}"});setUser(null);setStores([]);setItems([]);setStore("");}
+ return <main className="shell">
+ <header className="nav"><a className="brand" href="/">myteck<span>shop</span></a><span className="nav-note">Le commerce, à votre échelle.</span>{user?<button className="cart" onClick={logout}>Déconnexion</button>:<a className="cart" href="#account">Mon compte</a>}</header>
+ {error&&<p role="alert" className="error">{error}</p>}{message&&<p role="status" className="notice">{message}</p>}
+ {!user?<section className="hero"><p className="eyebrow">BIENVENUE CHEZ MYTECK</p><h1>Vos achats.<br/><em>Vos boutiques.</em></h1><p className="intro">Achetez auprès de boutiques indépendantes ou créez votre propre espace de vente avec un seul compte.</p><section className="auth-card" id="account"><h2>{register?"Créer un compte":"Connexion"}</h2><form onSubmit={authenticate}>{register&&<label>Nom complet<input required minLength={2} value={name} onChange={e=>setName(e.target.value)}/></label>}<label>E-mail<input required type="email" value={email} onChange={e=>setEmail(e.target.value)}/></label><label>Mot de passe<input required type="password" minLength={register?10:1} value={password} onChange={e=>setPassword(e.target.value)}/></label><button className="discover" disabled={busy}>{busy?"Patientez…":register?"Créer mon compte":"Se connecter"}</button></form><p>{register?"Déjà inscrit ?":"Nouveau sur Myteck Shop ?"} <button className="text-button" onClick={()=>setRegister(!register)}>{register?"Connexion":"Créer un compte"}</button></p></section></section>
+ :<section className="dashboard"><aside><p className="eyebrow">ESPACE VENDEUR</p><h2>Bonjour {user.full_name.split(" ")[0]}</h2><p>Gérez vos boutiques et vos catalogues.</p><div className="stats"><b>{stores.length} boutique(s)</b><b>{stores.reduce((n,s)=>n+s.item_count,0)} article(s)</b><b>Formule Découverte</b></div></aside><section className="panel"><h2>Créer une boutique</h2><form onSubmit={createShop} className="inline-form"><input required value={shopName} onChange={e=>setShopName(e.target.value)} placeholder="Nom de la boutique"/><button className="discover" disabled={busy}>Créer</button></form><h2>Mes boutiques</h2>{stores.length===0?<p>Aucune boutique. Créez votre premier espace ci-dessus.</p>:<div className="store-list">{stores.map(s=><button className={store===s.id?"store active":"store"} key={s.id} onClick={()=>setStore(s.id)}>{s.name}<small>/{s.slug} · {s.item_count} article(s)</small></button>)}</div>}{store&&<><h2>Ajouter un produit ou service</h2><form onSubmit={addItem} className="inline-form"><input required value={itemName} onChange={e=>setItemName(e.target.value)} placeholder="Nom"/><input required type="number" min="0" value={price} onChange={e=>setPrice(e.target.value)} placeholder="Prix XAF"/><select value={kind} onChange={e=>setKind(e.target.value)}><option value="product">Produit</option><option value="service">Service</option></select>{kind==="product"&&<input type="number" min="0" value={stock} onChange={e=>setStock(e.target.value)} placeholder="Stock"/>}<button className="discover" disabled={busy}>Enregistrer</button></form><h2>Catalogue</h2>{items.length===0?<p>Votre catalogue est vide.</p>:items.map(p=><article className="product" key={p.id}><b>{p.name}</b><span>{p.item_type==="service"?"Service":`Stock : ${p.stock_quantity}`}</span><strong>{new Intl.NumberFormat("fr-FR",{style:"currency",currency:p.currency,maximumFractionDigits:0}).format(p.price_minor/100)}</strong></article>)}</>}</section></section>}
+ <section className="univers" id="market"><div><p className="eyebrow">MARKETPLACE</p><h2>Les boutiques arrivent.</h2></div><p className="coming">Le catalogue public sera alimenté au fur et à mesure de l'ouverture des boutiques.</p></section><footer>© {new Date().getFullYear()} Myteck Shop <span>Conçu pour tous vos écrans.</span></footer></main>;
 }
