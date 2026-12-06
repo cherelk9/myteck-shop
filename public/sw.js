@@ -9,13 +9,13 @@ self.addEventListener("activate", event => {
 });
 self.addEventListener("fetch", event => {
   const request = event.request, url = new URL(request.url);
-  if (request.method !== "GET" || url.origin !== self.location.origin) return;
+  if (request.method !== "GET") return;\n  if (url.origin !== self.location.origin) {\n    if (request.destination !== "image") return;\n    event.respondWith((async()=>{const cache=await caches.open(VERSION);try{const response=await fetch(request);if(response.ok||response.type==="opaque")await cache.put(request,response.clone());return response;}catch{return (await cache.match(request))||new Response("",{status:504});}})());\n    return;\n  }
   if (url.pathname.startsWith("/api/")) {
     event.respondWith((async () => {
       const cache = await caches.open(API_CACHE);
       try {
         const response = await fetch(request);
-        if (response.ok && ["/api/catalog", "/api/categories"].includes(url.pathname)) await cache.put(request, response.clone());
+        if (response.ok && (["/api/catalog", "/api/categories"].includes(url.pathname) || url.pathname.startsWith("/api/images/") || url.pathname.startsWith("/api/store-logo/"))) await cache.put(request, response.clone());
         return response;
       } catch {
         return (await cache.match(request)) || Response.json({error:"Hors connexion. Les données précédemment enregistrées restent accessibles."},{status:503});
