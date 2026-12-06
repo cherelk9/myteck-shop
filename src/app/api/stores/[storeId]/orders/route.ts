@@ -6,7 +6,7 @@ export async function GET(request:Request,ctx:Ctx){
  const {storeId}=await ctx.params;const db=await getDb();
  const member=await db.prepare("SELECT 1 FROM store_memberships WHERE store_id=? AND user_id=? AND status='active' AND role IN ('owner','admin','manager','staff')").bind(storeId,user.id).first();
  if(!member)return json({error:"Accès refusé."},403);
- const rows=await db.prepare("SELECT id,order_number,customer_name,customer_phone,total_minor,currency,status,payment_status,created_at,confirmed_at,invoice_id,customer_lat,customer_lng,delivery_lat,delivery_lng FROM orders WHERE store_id=? ORDER BY created_at DESC LIMIT 100").bind(storeId).all();
+ const rows=await db.prepare("SELECT id,order_number,customer_name,customer_phone,total_minor,currency,status,payment_status,created_at,confirmed_at,invoice_id,customer_lat,customer_lng,customer_location_shared_at,delivery_lat,delivery_lng FROM orders WHERE store_id=? ORDER BY created_at DESC LIMIT 100").bind(storeId).all();
  return json({orders:rows.results});
 }
 export async function POST(request:Request,ctx:Ctx){
@@ -41,7 +41,7 @@ export async function POST(request:Request,ctx:Ctx){
    .bind(id,number,storeId,user.id,body.customerName?.trim()||user.full_name,body.email?.trim()||user.email,body.phone.trim(),JSON.stringify(address),subtotal,subtotal,store.currency,body.notes?.trim()||null,body.latitude??null,body.longitude??null,body.latitude!=null&&body.longitude!=null?new Date().toISOString():null),
   ...lines.map(l=>db.prepare("INSERT INTO order_items(id,order_id,product_id,product_name,sku,unit_price_minor,quantity,line_total_minor) VALUES(?,?,?,?,?,?,?,?)").bind(l.id,id,l.productId,l.name,l.sku,l.price,l.qty,l.total)),
   db.prepare("INSERT INTO notifications(id,store_id,type,title,body,data_json) VALUES(?,?,'new_order','Nouvelle commande',?,?)").bind(crypto.randomUUID(),storeId,`Commande ${number} reçue.`,JSON.stringify({orderId:id})),
-  db.prepare("INSERT INTO notifications(id,user_id,type,title,body,data_json) VALUES(?,?,'order_created','Commande enregistrée',?,?)").bind(crypto.randomUUID(),user.id,`Votre commande ${number} a bien été transmise à ${store.name}.`,JSON.stringify({orderId:id,storeId}))
+  db.prepare("INSERT INTO notifications(id,user_id,type,title,body,data_json) VALUES(?,?,'order_created','Commande enregistrée',?,?)").bind(crypto.randomUUID(),user.id,`Votre commande ${number} a bien été transmise à ${store.name}.`,JSON.stringify({orderId:id,storeId})),
   ...(hasLatitude&&hasLongitude?[db.prepare("INSERT INTO delivery_location_events(id,order_id,actor_user_id,latitude,longitude,accuracy_m) VALUES(?,?,?,?,?,?)").bind(crypto.randomUUID(),id,user.id,body.latitude,body.longitude,accuracy)]:[])
  ];
  try{
