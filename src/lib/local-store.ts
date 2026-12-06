@@ -22,10 +22,12 @@ export async function localGet<T>(key: string, fallback: T): Promise<T> {
     try { const raw = localStorage.getItem(FALLBACK_PREFIX + key); return raw ? JSON.parse(raw) as T : fallback; } catch { return fallback; }
   }
   return new Promise((resolve) => {
-    const request = db.transaction(STORE, "readonly").objectStore(STORE).get(key);
+    const tx = db.transaction(STORE, "readonly");
+    const request = tx.objectStore(STORE).get(key);
     request.onsuccess = () => resolve((request.result as T | undefined) ?? fallback);
     request.onerror = () => resolve(fallback);
-    request.transaction?.addEventListener("complete", () => db.close());
+    tx.oncomplete = () => db.close();
+    tx.onerror = () => db.close();
   });
 }
 
@@ -47,9 +49,10 @@ export async function localSet<T>(key: string, value: T): Promise<void> {
 export function subscribeLocal(listener: (key: string) => void): () => void {
   if (typeof window === "undefined") return () => {};
   const handler = (event: Event) => listener((event as CustomEvent<{key:string}>).detail?.key || "");
+  const storageHandler = () => listener("");
   window.addEventListener("myteck-local-change", handler);
-  window.addEventListener("storage", () => listener(""));
-  return () => window.removeEventListener("myteck-local-change", handler);
+  window.addEventListener("storage", storageHandler);
+  return () => { window.removeEventListener("myteck-local-change", handler); window.removeEventListener("storage", storageHandler); };
 }
 
 export type CartLine = {
