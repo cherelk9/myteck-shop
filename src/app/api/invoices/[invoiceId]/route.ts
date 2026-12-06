@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { currentUser,getDb,json } from "@/lib/shop";
 export const dynamic="force-dynamic";
 type Ctx={params:Promise<{invoiceId:string}>};
