@@ -1,8 +1,10 @@
+import Link from "next/link";
+
 export default function HomePage() {
   return (
     <main className="shell">
       <nav className="nav">
-        <a className="brand" href="/" aria-label="Myteck Shop accueil">myteck<span>shop</span></a>
+        <Link className="brand" href="/" aria-label="Myteck Shop accueil">myteck<span>shop</span></Link>
         <span className="nav-note">Le commerce, en toute simplicité.</span>
         <button className="cart" type="button" aria-label="Panier">Panier <span>0</span></button>
       </nav>
