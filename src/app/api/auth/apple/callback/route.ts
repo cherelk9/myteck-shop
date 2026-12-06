@@ -5,7 +5,7 @@ const enc=new TextEncoder();
 function decode(v:string){const s=v.replace(/-/g,"+").replace(/_/g,"/");return Uint8Array.from(atob(s+"=".repeat((4-s.length%4)%4)),c=>c.charCodeAt(0))}
 function part<T>(v:string):T{return JSON.parse(new TextDecoder().decode(decode(v))) as T}
 function cookie(r:Request,n:string){return r.headers.get("cookie")?.match(new RegExp("(?:^|;\\s*)"+n+"=([^;]+)"))?.[1]||""}
-function redirect(r:Request,status:string,cookies:string[]=[]){const u=new URL("/",r.url);u.searchParams.set("auth",status);u.hash="account";const h=new Headers({Location:u.toString()});for(const c of cookies)h.append("Set-Cookie",c);return new Response(null,{status:303,headers:h})}
+function redirect(r:Request,status:string,cookies:string[]=[]){const u=new URL("/login",r.url);u.searchParams.set("auth",status);u.hash="account";const h=new Headers({Location:u.toString()});for(const c of cookies)h.append("Set-Cookie",c);return new Response(null,{status:303,headers:h})}
 function pemBytes(value:string){const body=value.replace(/-----BEGIN PRIVATE KEY-----|-----END PRIVATE KEY-----|\s/g,"");return Uint8Array.from(atob(body),c=>c.charCodeAt(0))}
 async function clientSecret(team:string,keyId:string,clientId:string,privatePem:string){
  const b64=(value:string)=>btoa(value).replace(/=/g,"").replace(/\+/g,"-").replace(/\//g,"_");

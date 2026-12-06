@@ -10,7 +10,14 @@ export async function GET(request:Request){
  const placeholders=ids.map(()=>" ?").join(",").replaceAll(" ","");
  const shared=ids.length?await db.prepare("SELECT n.id,n.type,n.title,n.body,n.data_json,COALESCE(nr.read_at,n.read_at) AS read_at,n.created_at FROM notifications n LEFT JOIN notification_reads nr ON nr.notification_id=n.id AND nr.user_id=? WHERE n.store_id IN ("+placeholders+") ORDER BY n.created_at DESC LIMIT 50").bind(user.id,...ids).all<NotificationRow>():{results:[] as NotificationRow[]};
  const unique=new Map<string,NotificationRow>();
- for(const n of [...personal.results,...shared.results])if(!unique.has(n.id))unique.set(n.id,n);
+ for(const n of [...personal.results,...shared.results]){
+  let key=n.id;
+  if(n.type==="new_order"||n.type==="order_created"){
+   try{const orderId=(JSON.parse(n.data_json||"{}") as {orderId?:string}).orderId;if(orderId)key="order:"+orderId;}catch{}
+  }
+  const previous=unique.get(key);
+  if(!previous||(n.type==="new_order"&&previous.type==="order_created"))unique.set(key,n);
+ }
  const notifications=[...unique.values()].sort((a,b)=>String(b.created_at).localeCompare(String(a.created_at))).slice(0,75);
  return json({notifications});
 }
