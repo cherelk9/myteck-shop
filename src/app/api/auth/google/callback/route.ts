@@ -4,7 +4,7 @@ export const dynamic="force-dynamic";
 const enc=new TextEncoder();
 function decode(value:string){const s=value.replace(/-/g,"+").replace(/_/g,"/");return Uint8Array.from(atob(s+"=".repeat((4-s.length%4)%4)),c=>c.charCodeAt(0))}
 function jsonPart<T>(value:string):T{return JSON.parse(new TextDecoder().decode(decode(value))) as T}
-function cookie(request:Request,name:string){return request.headers.get("cookie")?.match(new RegExp("(?:^|;\\\\s*)"+name+"=([^;]+)"))?.[1]||""}
+function cookie(request:Request,name:string){return request.headers.get("cookie")?.match(new RegExp("(?:^|;\\s*)"+name+"=([^;]+)"))?.[1]||""}
 function redirect(request:Request,status:string,cookies:string[]=[]){const u=new URL("/",request.url);u.searchParams.set("auth",status);u.hash="account";const headers=new Headers({Location:u.toString()});for(const cookie of cookies)headers.append("Set-Cookie",cookie);return new Response(null,{status:303,headers})}
 export async function GET(request:Request){
  const url=new URL(request.url),code=url.searchParams.get("code"),state=url.searchParams.get("state"),savedState=cookie(request,"myteck_google_state"),savedNonce=cookie(request,"myteck_google_nonce");
