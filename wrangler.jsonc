@@ -20,5 +20,11 @@
       "database_id": "ca960fc5-5a98-4e2f-8f55-a2a8128c2ebf",
       "migrations_dir": "migrations"
     }
+  ],
+  "kv_namespaces": [
+    {
+      "binding": "ASSETS_KV",
+      "id": "84d59e9facab4743b88767097484c36f"
+    }
   ]
 }
