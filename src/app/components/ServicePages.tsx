@@ -27,6 +27,8 @@ function AuthBox({onDone}:{onDone:(u:User)=>void}){
  <p className="auth-switch">{mode==="register"?"Vous avez déjà un compte ?":mode==="forgot"?"Vous vous souvenez de votre mot de passe ?":"Vous découvrez Myteck Shop ?"} <button className="text-button" onClick={()=>{setMode(mode==="register"||mode==="forgot"?"login":"register");setError("");setNotice("")}}>{mode==="register"||mode==="forgot"?"Se connecter":"Créer un compte"}</button></p>
  </section>
 }
+export function AuthPage(){return <section className="auth-page"><Link className="auth-home-link" href="/">← Retour à l’accueil</Link><AuthBox onDone={()=>{window.location.assign("/orders")}}/></section>}
+
 function DrawerIcon({name}:{name:string}){const p:Record<string,string>={home:"M3 10.5 12 3l9 7.5M5.5 9v11h13V9",spark:"M12 2l1.7 6.3L20 10l-6.3 1.7L12 18l-1.7-6.3L4 10l6.3-1.7L12 2",mail:"M3 5h18v14H3zM3 7l9 7 9-7",plus:"M12 5v14M5 12h14",user:"M20 21a8 8 0 0 0-16 0M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8",store:"M3 10h18l-2-7H5l-2 7zM5 10v11h14V10",grid:"M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z",logout:"M10 17l5-5-5-5M15 12H3"};return <span className="drawer-icon"><svg viewBox="0 0 24 24"><path d={p[name]||p.grid}/></svg></span>}
 export function ServiceShell({children}:{children:React.ReactNode}){
  const [user,setUser]=useState<User|null>(null),[menu,setMenu]=useState(false),[unread,setUnread]=useState(0),[alert,setAlert]=useState<{id:string;title:string;body:string}|null>(null);
