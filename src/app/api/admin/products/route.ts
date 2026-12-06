@@ -9,7 +9,7 @@ async function requireAdmin(request: Request) {
 export async function GET(request:Request){
  const auth=await requireAdmin(request);if("response" in auth)return auth.response;
  const db=await getDb();
- let demoStore=await db.prepare("SELECT id FROM stores WHERE owner_user_id=? ORDER BY created_at LIMIT 1").bind(auth.user.id).first<{id:string}>();
+ let demoStore=await db.prepare("SELECT id FROM stores WHERE owner_user_id=? AND slug LIKE 'myteck-shop-demo-%' ORDER BY created_at LIMIT 1").bind(auth.user.id).first<{id:string}>();
  if(!demoStore){
   const id=crypto.randomUUID();
   await db.batch([
