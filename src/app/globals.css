@@ -698,3 +698,26 @@ input,select,textarea{max-width:100%}
 .category-rail-hint span{color:#6975e5;font-size:13px}
 @media(max-width:700px){.category-rail-wrap{margin:18px -2px 37px}.category-rail{gap:8px;padding:4px 2px 10px}.category-chip{min-width:132px;max-width:158px;min-height:58px;gap:8px;padding:7px 10px 7px 7px;border-radius:16px}.category-chip-art{width:40px;height:40px;flex-basis:40px;border-radius:12px}.category-chip-copy b{max-width:100px;font-size:10px}.category-chip-copy small{font-size:8px}.category-rail-hint{top:-22px;font-size:7px}}
 @media(prefers-reduced-motion:reduce){.category-chip{transition:none}}
+
+
+/* Myteck signature product cards — editorial, tactile, mobile-first */
+.home-market-grid{gap:16px;align-items:stretch}
+.home-market-grid .market-card{position:relative;overflow:hidden;display:flex;flex-direction:column;gap:0;padding:9px;border:1px solid #e9ebf3;border-radius:23px;background:linear-gradient(155deg,#fff 0%,#fbfbff 100%);box-shadow:0 7px 22px rgba(30,38,75,.055);transition:transform .22s ease,box-shadow .22s ease,border-color .22s ease}
+.home-market-grid .market-card:hover{transform:translateY(-4px);border-color:#d9dcf4;box-shadow:0 15px 34px rgba(36,44,94,.11)}
+.home-market-grid .market-card-image{position:relative;display:block;overflow:hidden;aspect-ratio:1.12/1;border-radius:17px;background:linear-gradient(145deg,#f1f2f8,#e9ebf4);text-decoration:none}
+.home-market-grid .market-card-image img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .45s cubic-bezier(.2,.75,.25,1)}
+.home-market-grid .market-card:hover .market-card-image img{transform:scale(1.045)}
+.home-market-grid .market-card-image>span{display:grid;place-items:center;width:100%;height:100%;color:#8990a5;font-size:11px}
+.home-market-grid .market-card-image i{position:absolute;left:9px;bottom:9px;max-width:calc(100% - 18px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:6px 9px;border:1px solid #ffffff80;border-radius:30px;background:#ffffffd9;color:#3c435b;font-size:8px;font-style:normal;font-weight:750;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.home-market-grid .market-card-image .home-product-tag{position:absolute;right:9px;top:9px;padding:6px 9px;border:1px solid #ffffff70;border-radius:30px;background:#252c45d9;color:white;font-size:7px;font-style:normal;font-weight:850;letter-spacing:1px}
+.home-market-grid .market-card-content{display:flex;flex:1;flex-direction:column;min-width:0;padding:12px 4px 5px}
+.home-market-grid .market-store-label{display:flex;align-items:center;gap:6px;min-height:18px;overflow:hidden;color:#8b91a4;font-size:8px;font-weight:700;letter-spacing:.15px}
+.home-market-grid .market-store-label img{width:17px;height:17px;flex:0 0 17px;border-radius:50%;object-fit:cover;background:#f0f1f7}
+.home-market-grid .market-card h3{display:-webkit-box;overflow:hidden;-webkit-box-orient:vertical;-webkit-line-clamp:2;min-height:36px;margin:8px 0 4px;color:#20263a;font-size:13px;font-weight:820;line-height:1.35;letter-spacing:-.35px}
+.home-market-grid .market-card p{display:-webkit-box;overflow:hidden;-webkit-box-orient:vertical;-webkit-line-clamp:2;min-height:30px;margin:0 0 12px;color:#9095a5;font-size:9px;line-height:1.55}
+.home-market-grid .market-card-bottom{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:auto;padding-top:10px;border-top:1px solid #eff0f5}
+.home-market-grid .market-card-bottom strong{margin:0;color:#303b73;font-size:13px;font-weight:900;letter-spacing:-.35px;white-space:nowrap}
+.home-market-grid .market-card-bottom>a{display:inline-flex;align-items:center;gap:5px;padding:8px 10px;border-radius:12px;background:#f0f1ff;color:#5865ca;font-size:8px;font-weight:850;text-decoration:none;white-space:nowrap;transition:background .2s,color .2s}
+.home-market-grid .market-card-bottom>a:hover{background:#626fdf;color:#fff}
+@media(max-width:700px){.home-market-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.home-market-grid .market-card{padding:7px;border-radius:19px}.home-market-grid .market-card-image{aspect-ratio:.94/1;border-radius:14px}.home-market-grid .market-card-content{padding:10px 3px 4px}.home-market-grid .market-card h3{font-size:11px;min-height:30px;margin:7px 0 3px}.home-market-grid .market-card p{font-size:8px;min-height:25px;margin-bottom:9px}.home-market-grid .market-card-bottom{padding-top:8px}.home-market-grid .market-card-bottom strong{font-size:11px}.home-market-grid .market-card-bottom>a{padding:7px 8px;font-size:7px;border-radius:10px}.home-market-grid .market-store-label{font-size:7px}}
+@media(prefers-reduced-motion:reduce){.home-market-grid .market-card,.home-market-grid .market-card-image img,.home-market-grid .market-card-bottom>a{transition:none}}
