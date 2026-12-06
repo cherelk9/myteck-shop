@@ -7,5 +7,5 @@ export async function GET(request:Request){
  const callback=new URL("/api/auth/google/callback",request.url).toString();
  const url=new URL("https://accounts.google.com/o/oauth2/v2/auth");
  url.searchParams.set("client_id",config.GOOGLE_CLIENT_ID);url.searchParams.set("redirect_uri",callback);url.searchParams.set("response_type","code");url.searchParams.set("scope","openid email profile");url.searchParams.set("state",state);url.searchParams.set("nonce",nonce);url.searchParams.set("prompt","select_account");
- return new Response(null,{status:302,headers:{"Location":url.toString(),"Set-Cookie":[`myteck_google_state=${state}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=600`,`myteck_google_nonce=${nonce}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=600`].join(", ")}});
+ const headers=new Headers({Location:url.toString()});headers.append("Set-Cookie",`myteck_google_state=${state}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=600`);headers.append("Set-Cookie",`myteck_google_nonce=${nonce}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=600`);return new Response(null,{status:302,headers});
 }
