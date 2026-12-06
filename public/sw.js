@@ -9,7 +9,12 @@ self.addEventListener("activate", event => {
 });
 self.addEventListener("fetch", event => {
   const request = event.request, url = new URL(request.url);
-  if (request.method !== "GET") return;\n  if (url.origin !== self.location.origin) {\n    if (request.destination !== "image") return;\n    event.respondWith((async()=>{const cache=await caches.open(VERSION);try{const response=await fetch(request);if(response.ok||response.type==="opaque")await cache.put(request,response.clone());return response;}catch{return (await cache.match(request))||new Response("",{status:504});}})());\n    return;\n  }
+  if (request.method !== "GET") return;
+  if (url.origin !== self.location.origin) {
+    if (request.destination !== "image") return;
+    event.respondWith((async()=>{const cache=await caches.open(VERSION);try{const response=await fetch(request);if(response.ok||response.type==="opaque")await cache.put(request,response.clone());return response;}catch{return (await cache.match(request))||new Response("",{status:504});}})());
+    return;
+  }
   if (url.pathname.startsWith("/api/")) {
     event.respondWith((async () => {
       const cache = await caches.open(API_CACHE);
