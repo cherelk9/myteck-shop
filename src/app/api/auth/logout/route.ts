@@ -1,6 +1,5 @@
 import { clearSessionCookie, digest, getDb, json } from "@/lib/shop";
 
-export const runtime = "edge";
 export const dynamic = "force-dynamic";
 
 export async function POST(request: Request) {

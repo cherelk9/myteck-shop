@@ -1,5 +1,4 @@
 import { getDb, json } from "@/lib/shop";
-export const runtime = "edge";
 export const dynamic = "force-dynamic";
 export async function GET() {
  const db=await getDb();

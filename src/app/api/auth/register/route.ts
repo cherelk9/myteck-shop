@@ -1,6 +1,5 @@
 import { currentUser, getDb, hashPassword, json, sessionCookie, digest } from "@/lib/shop";
 
-export const runtime = "edge";
 export const dynamic = "force-dynamic";
 
 export async function POST(request: Request) {

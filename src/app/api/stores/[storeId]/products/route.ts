@@ -1,6 +1,5 @@
 import { currentUser, getDb, json } from "@/lib/shop";
 
-export const runtime = "edge";
 export const dynamic = "force-dynamic";
 
 type Context = { params: Promise<{ storeId: string }> };
