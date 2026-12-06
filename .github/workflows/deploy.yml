@@ -34,18 +34,18 @@ jobs:
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
         run: |
-          if [ -z "$CLOUDFLARE_API_TOKEN" ]; then
-            echo "::warning::Cloudflare secrets are not configured. D1 migration was skipped."
-          else
-            npx wrangler d1 migrations apply myteck-shop-db --remote
+          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "::error::Required Cloudflare secrets are missing from the production environment."
+            exit 1
           fi
+          npx wrangler d1 migrations apply myteck-shop-db --remote
       - name: Deploy to Cloudflare Workers
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
           if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
-            echo "::warning::Cloudflare secrets are not configured. Build passed; deployment was intentionally skipped."
-            exit 0
+            echo "::error::Required Cloudflare secrets are missing from the production environment."
+            exit 1
           fi
           npx opennextjs-cloudflare deploy
