@@ -1,11 +1,16 @@
 {
   "id": "/",
   "name": "Myteck Shop",
-  "short_name": "Myteck Shop",
-  "description": "La boutique Myteck Shop",
+  "short_name": "Myteck",
+  "description": "La boutique Myteck Shop — même hors connexion.",
   "start_url": "/",
+  "scope": "/",
   "display": "standalone",
-  "background_color": "#f7f7f5",
-  "theme_color": "#f7f7f5",
-  "icons": []
+  "orientation": "portrait-primary",
+  "background_color": "#f5f6fa",
+  "theme_color": "#5965e8",
+  "categories": ["shopping", "lifestyle"],
+  "icons": [
+    { "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
 }
