@@ -1,0 +1,3 @@
+import { currentUser,getDb,json } from "@/lib/shop";
+export const dynamic="force-dynamic";
+export async function GET(request:Request){const user=await currentUser(request);if(!user)return json({error:"Connexion requise."},401);const db=await getDb();const rows=await db.prepare("SELECT o.id,o.order_number,o.status,o.total_minor,o.currency,o.created_at,o.invoice_id,o.delivery_lat,o.delivery_lng,s.name AS store_name FROM orders o LEFT JOIN stores s ON s.id=o.store_id WHERE o.user_id=? ORDER BY o.created_at DESC LIMIT 100").bind(user.id).all();return json({orders:rows.results});}

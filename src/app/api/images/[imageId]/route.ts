@@ -1,0 +1,5 @@
+import { getCloudflareContext } from "@opennextjs/cloudflare";
+import { getDb } from "@/lib/shop";
+export const dynamic="force-dynamic";
+type Ctx={params:Promise<{imageId:string}>};
+export async function GET(_request:Request,ctx:Ctx){const {imageId}=await ctx.params;const db=await getDb();const row=await db.prepare("SELECT object_key,source_url,mime_type FROM product_images WHERE id=?").bind(imageId).first<{object_key:string;source_url:string|null;mime_type:string|null}>();if(!row)return new Response("Not found",{status:404});if(row.source_url)return Response.redirect(row.source_url,302);const {env}=getCloudflareContext();const kv=(env as unknown as {ASSETS_KV:{get(key:string,format:"arrayBuffer"):Promise<ArrayBuffer|null>}}).ASSETS_KV;const data=await kv.get(row.object_key,"arrayBuffer");if(!data)return new Response("Not found",{status:404});return new Response(data,{headers:{"Content-Type":row.mime_type||"application/octet-stream","Cache-Control":"public, max-age=86400","X-Content-Type-Options":"nosniff"}});}
