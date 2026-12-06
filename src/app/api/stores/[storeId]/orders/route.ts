@@ -6,7 +6,7 @@ export async function GET(request:Request,ctx:Ctx){
  const {storeId}=await ctx.params;const db=await getDb();
  const member=await db.prepare("SELECT 1 FROM store_memberships WHERE store_id=? AND user_id=? AND status='active' AND role IN ('owner','admin','manager','staff')").bind(storeId,user.id).first();
  if(!member)return json({error:"Accès refusé."},403);
- const rows=await db.prepare("SELECT id,order_number,customer_name,customer_phone,total_minor,currency,status,payment_status,created_at,confirmed_at,invoice_id,customer_lat,customer_lng,customer_location_shared_at,delivery_lat,delivery_lng FROM orders WHERE store_id=? ORDER BY created_at DESC LIMIT 100").bind(storeId).all();
+ const rows=await db.prepare("SELECT id,order_number,customer_name,customer_phone,total_minor,currency,status,payment_status,created_at,confirmed_at,invoice_id,customer_lat,customer_lng,customer_location_shared_at,(SELECT accuracy_m FROM delivery_location_events e WHERE e.order_id=orders.id AND e.actor_user_id=orders.user_id ORDER BY e.created_at DESC LIMIT 1) AS customer_location_accuracy_m,delivery_lat,delivery_lng FROM orders WHERE store_id=? ORDER BY created_at DESC LIMIT 100").bind(storeId).all();
  return json({orders:rows.results});
 }
 export async function POST(request:Request,ctx:Ctx){
