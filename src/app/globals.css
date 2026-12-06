@@ -391,3 +391,28 @@ a:hover{color:var(--accent)}
   .side-nav button{font-size:11px;padding:9px 11px}
   .panel{padding:18px 13px}
 }
+
+
+/* Storefront-first layout and separated service drawer */
+.shell{display:flex;flex-direction:column}
+.nav{order:0}
+#market{order:1;display:block;padding-top:clamp(38px,6vw,76px)}
+.hero,#seller{order:2}
+#profile{order:3}
+footer{order:4}
+.menu-trigger{display:inline-flex;align-items:center;gap:9px;border:1px solid var(--line);background:rgba(255,255,255,.82);border-radius:999px;padding:10px 15px;color:var(--ink);font-size:12px;font-weight:750}
+.menu-trigger span{width:14px;height:1.7px;background:currentColor;display:block;position:absolute;opacity:0}
+.menu-trigger:before{content:"☰";font-size:17px;line-height:1}
+.drawer-scrim{position:fixed;inset:0;z-index:39;border:0;background:rgba(15,20,38,.34);backdrop-filter:blur(3px)}
+.service-drawer{position:fixed;z-index:40;inset:0 auto 0 0;width:min(370px,88vw);padding:26px 20px;background:rgba(250,251,255,.97);border-right:1px solid rgba(40,50,90,.1);box-shadow:24px 0 70px rgba(20,27,58,.18);backdrop-filter:blur(28px);overflow:auto;animation:drawer-in .22s ease-out}
+@keyframes drawer-in{from{transform:translateX(-18px);opacity:.5}to{transform:translateX(0);opacity:1}}
+.drawer-head{display:flex;align-items:center;justify-content:space-between;padding:5px 4px 24px;border-bottom:1px solid var(--line);margin-bottom:15px}
+.drawer-head small{font-size:9px;letter-spacing:2px;color:var(--accent);font-weight:800}
+.drawer-head h2{font-size:27px;margin:6px 0 0;letter-spacing:-1px}
+.drawer-head>button{width:38px;height:38px;border:1px solid var(--line);border-radius:50%;background:white;font-size:23px}
+.service-drawer>a,.service-drawer>button:not(.drawer-head button){width:100%;display:flex;align-items:center;gap:14px;padding:15px 12px;margin:5px 0;border:1px solid transparent;border-radius:16px;background:transparent;text-align:left;color:var(--ink)}
+.service-drawer>a:hover,.service-drawer>button:hover{background:#eef0ff;border-color:rgba(88,101,232,.12)}
+.service-drawer>a>span,.service-drawer>button>span{width:38px;height:38px;flex:0 0 38px;display:grid;place-items:center;border-radius:12px;background:#eef0ff;color:var(--accent);font-size:19px}
+.service-drawer a div,.service-drawer>button div{display:grid;gap:5px}
+.service-drawer b{font-size:13px}.service-drawer small{font-size:10px;color:var(--muted)}
+@media(max-width:650px){.nav{gap:10px}.nav-note{display:none}.nav-actions{margin-left:auto}.nav-actions .cart{padding:9px 11px}.menu-trigger{padding:9px 12px}#market{padding-top:35px}}
