@@ -1,0 +1,11 @@
+{
+  "id": "/",
+  "name": "Myteck Shop",
+  "short_name": "Myteck Shop",
+  "description": "La boutique Myteck Shop",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f7f7f5",
+  "theme_color": "#f7f7f5",
+  "icons": []
+}
