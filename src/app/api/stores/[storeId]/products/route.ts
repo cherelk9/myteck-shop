@@ -26,7 +26,7 @@ export async function POST(request: Request, context: Context) {
   if (!user) return json({ error: "Connexion requise." }, 401);
   const { storeId } = await context.params;
   if (!await canManage(storeId, user.id)) return json({ error: "Accès refusé." }, 403);
-  const body = await request.json() as { name?: string; description?: string; price?: number; stock?: number; type?: string; sku?: string };
+  const body = await request.json() as { name?: string; description?: string; price?: number; stock?: number; type?: string; sku?: string; categoryId?: string; category_id?: string };
   const name = body.name?.trim();
   const type = body.type === "service" ? "service" : "product";
   const price = Number(body.price);
@@ -44,12 +44,17 @@ export async function POST(request: Request, context: Context) {
   const limit = type === "service" ? plan.service_limit : plan.product_limit;
   if ((count?.total ?? 0) >= limit) return json({ error: `Limite de ${limit} ${type === "service" ? "services" : "produits"} atteinte pour la formule actuelle.` }, 403);
   const slugBase = name.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+  const categoryId = body.categoryId || body.category_id || null;
+  if (categoryId) {
+    const category = await db.prepare("SELECT id FROM categories WHERE id=? AND (store_id IS NULL OR store_id=?) AND is_active=1").bind(categoryId, storeId).first();
+    if (!category) return json({ error: "Catégorie invalide." }, 400);
+  }
   const id = crypto.randomUUID();
   const slug = `${slugBase || "article"}-${id.slice(0, 8)}`;
   try {
-    await db.prepare(`INSERT INTO products (id,store_id,name,slug,description,sku,price_minor,currency,stock_quantity,status,item_type)
-      VALUES (?,?,?,?,?,?,?,?,?,'active',?)`)
-      .bind(id, storeId, name, slug, body.description?.trim() || null, body.sku?.trim() || null, Math.round(price * 100), "XAF", stock, type).run();
+    await db.prepare(`INSERT INTO products (id,store_id,category_id,name,slug,description,sku,price_minor,currency,stock_quantity,status,item_type)
+      VALUES (?,?,?,?,?,?,?,?,?,?, 'active',?)`)
+      .bind(id, storeId, categoryId, name, slug, body.description?.trim() || null, body.sku?.trim() || null, Math.round(price * 100), "XAF", stock, type).run();
     return json({ product: { id, name, description: body.description || null, price_minor: Math.round(price * 100), currency: "XAF", stock_quantity: stock, status: "active", item_type: type } }, 201);
   } catch {
     return json({ error: "Impossible d'enregistrer cet article. Vérifiez notamment que le SKU n'est pas déjà utilisé." }, 409);
