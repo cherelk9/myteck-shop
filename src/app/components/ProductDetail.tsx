@@ -1,10 +1,49 @@
 "use client";
-import Link from "next/link";import {useEffect,useState} from "react";
-type Product={id:string;store_id:string;name:string;description:string|null;price_minor:number;compare_at_price_minor:number|null;currency:string;stock_quantity:number;store_name:string;store_slug:string};
-type Image={id:string;url:string;alt_text:string|null;sort_order:number};type Variant={id:string;name:string;options_json:string;price_minor:number|null;stock_quantity:number};
+import Link from "next/link";
+import {useEffect,useMemo,useState} from "react";
+type Product={id:string;store_id:string;name:string;description:string|null;price_minor:number;compare_at_price_minor:number|null;currency:string;stock_quantity:number;store_name:string;store_slug:string;category_name?:string|null};
+type Image={id:string;url:string;alt_text:string|null;sort_order:number};
+type Variant={id:string;name:string;options_json:string;price_minor:number|null;stock_quantity:number};
 const api=async<T,>(url:string):Promise<T>=>{const r=await fetch(url,{credentials:"same-origin"});const d=await r.json();if(!r.ok)throw new Error(d.error||"Chargement impossible.");return d as T};
 const money=(n:number,c="XAF")=>new Intl.NumberFormat("fr-FR",{style:"currency",currency:c,maximumFractionDigits:0}).format(n/100);
-export default function ProductDetail({productId}:{productId:string}){const [product,setProduct]=useState<Product|null>(null),[images,setImages]=useState<Image[]>([]),[variants,setVariants]=useState<Variant[]>([]),[active,setActive]=useState(0),[variant,setVariant]=useState(""),[error,setError]=useState("");
-useEffect(()=>{api<{product:Product;images:Image[];variants:Variant[]}>(`/api/products/${productId}`).then(d=>{setProduct(d.product);setImages(d.images);setVariants(d.variants);setVariant(d.variants[0]?.id||"")}).catch(e=>setError(e.message))},[productId]);
-const chosen=variants.find(v=>v.id===variant);const options=chosen?JSON.parse(chosen.options_json||"{}") as Record<string,string>:{};
-return <main className="product-detail-page"><Link href="/" className="detail-back">← Retour au catalogue</Link>{error&&<p className="error">{error}</p>}{!product&&!error&&<p>Chargement de la fiche produit…</p>}{product&&<><div className="product-detail-grid"><section className="product-gallery"><div className="product-hero-image">{images[active]?<img src={images[active].url} alt={images[active].alt_text||product.name}/>:<div className="detail-no-image">Aucune photo disponible</div>}</div>{images.length>1&&<div className="product-thumbnails">{images.map((im,i)=><button key={im.id} className={active===i?"selected":""} onClick={()=>setActive(i)}><img src={im.url} alt={im.alt_text||`Photo ${i+1}`}/></button>)}</div>}</section><section className="product-detail-info"><p className="detail-store-brand"><img src={`/api/store-logo/${product.store_id}`} alt="" onError={e=>{e.currentTarget.style.display="none"}}/> <span>{product.store_name}</span></p><p className="eyebrow">FICHE PRODUIT</p><h1>{product.name}</h1><strong className="detail-price">{money(chosen?.price_minor??product.price_minor,product.currency)}</strong>{product.compare_at_price_minor&&<del>{money(product.compare_at_price_minor,product.currency)}</del>}<p className="detail-stock">{(chosen?.stock_quantity??product.stock_quantity)>0?"En stock":"Rupture de stock"}</p><p className="detail-description">{product.description||"Contactez la boutique pour plus d’informations sur cet article."}</p>{variants.length>0&&<div className="detail-variants"><h3>Choisir une variante</h3><div className="variant-pills">{variants.map(v=><button key={v.id} className={variant===v.id?"active":""} onClick={()=>setVariant(v.id)}>{v.name}</button>)}</div>{Object.entries(options).map(([k,v])=><p key={k}><b>{k} :</b> {v}</p>)}</div>}<div className="detail-actions"><Link className="discover" href={`/messages?store=${product.store_id}`}>Contacter la boutique</Link><Link className="detail-store-link" href={`/stores`}>Découvrir les boutiques ↗</Link></div><small className="detail-note">Les commandes et le paiement restent soumis aux options actuellement disponibles sur Myteck Shop.</small></section></div></>}</main>}
+const colorMap:Record<string,string>={noir:"#202124",blanc:"#f5f5f2",rouge:"#e34b4b",bleu:"#4779d4",vert:"#3e9a69",jaune:"#edc84a",rose:"#e78eb1",orange:"#ef9348",gris:"#9ca3af",marron:"#8b6044",violet:"#9365c5"};
+export default function ProductDetail({productId}:{productId:string}){
+ const [product,setProduct]=useState<Product|null>(null),[images,setImages]=useState<Image[]>([]),[variants,setVariants]=useState<Variant[]>([]),[active,setActive]=useState(0),[selectedColor,setSelectedColor]=useState(""),[selectedSize,setSelectedSize]=useState(""),[error,setError]=useState(""),[loading,setLoading]=useState(true);
+ useEffect(()=>{api<{product:Product;images:Image[];variants:Variant[]}>(`/api/products/${productId}`).then(d=>{setProduct(d.product);setImages(d.images);setVariants(d.variants);const opts=d.variants.map(v=>{try{return JSON.parse(v.options_json||"{}") as Record<string,string>}catch{return {}}});setSelectedColor(opts.find(o=>o.Couleur)?.Couleur||"");setSelectedSize(opts.find(o=>o.Taille)?.Taille||"")}).catch(e=>setError(e.message)).finally(()=>setLoading(false))},[productId]);
+ const parsed=useMemo(()=>variants.map(v=>{try{return {variant:v,options:JSON.parse(v.options_json||"{}") as Record<string,string>}}catch{return {variant:v,options:{}}}}),[variants]);
+ const colors=Array.from(new Set(parsed.map(x=>x.options.Couleur).filter(Boolean)));
+ const sizes=Array.from(new Set(parsed.map(x=>x.options.Taille).filter(Boolean)));
+ const chosen=parsed.find(x=>(!colors.length||x.options.Couleur===selectedColor)&&(!sizes.length||x.options.Taille===selectedSize))?.variant;
+ const currentPrice=chosen?.price_minor??product?.price_minor??0;
+ const colorHex=(name:string)=>colorMap[name.toLocaleLowerCase("fr")]||"#c7cad2";
+ return <main className="product-detail-page">
+  <nav className="product-breadcrumb"><Link href="/">Marketplace</Link><span>/</span><span>{product?.category_name||"Produit"}</span></nav>
+  <Link href="/" className="detail-back">← Retour au catalogue</Link>
+  {error&&<div className="error" role="alert">{error}</div>}
+  {loading&&<div className="product-detail-skeleton"><div/><div/></div>}
+  {!loading&&product&&<>
+   <div className="product-detail-grid">
+    <section className="product-gallery">
+     <div className="product-hero-image">{images[active]?<><img src={images[active].url} alt={images[active].alt_text||product.name}/><span className="gallery-counter">{active+1} / {images.length}</span></>:<div className="detail-no-image">Photo du produit à venir</div>}</div>
+     {images.length>1&&<div className="product-thumbnails" aria-label="Galerie du produit">{images.map((im,i)=><button type="button" key={im.id} className={active===i?"selected":""} onClick={()=>setActive(i)} aria-label={`Afficher la photo ${i+1}`}><img src={im.url} alt={im.alt_text||`Photo ${i+1}`}/></button>)}</div>}
+     <div className="product-trust-row"><span>✓ Produit présenté par sa boutique</span><span>✓ Stock mis à jour par le vendeur</span></div>
+    </section>
+    <section className="product-detail-info">
+     <p className="detail-store-brand"><img src={`/api/store-logo/${product.store_id}`} alt="" onError={e=>{e.currentTarget.style.display="none"}}/><span>{product.store_name}</span><i>Boutique</i></p>
+     <p className="eyebrow">{product.category_name||"SÉLECTION MYTECK"}</p><h1>{product.name}</h1>
+     <div className="detail-price-line"><strong className="detail-price">{money(currentPrice,product.currency)}</strong>{product.compare_at_price_minor&&product.compare_at_price_minor>currentPrice&&<><del>{money(product.compare_at_price_minor,product.currency)}</del><span className="detail-discount">-{Math.round((1-currentPrice/product.compare_at_price_minor)*100)}%</span></>}</div>
+     <p className={((chosen?.stock_quantity??product.stock_quantity)>0)?"detail-stock":"detail-stock out"}>{(chosen?.stock_quantity??product.stock_quantity)>0?"● Disponible en stock":"● Indisponible actuellement"}</p>
+     <p className="detail-description">{product.description||"Contactez la boutique pour obtenir davantage d’informations sur cet article."}</p>
+     {colors.length>0&&<div className="detail-variants"><div className="variant-heading"><b>Couleur</b><span>{selectedColor||"Choisir une couleur"}</span></div><div className="color-swatches">{colors.map(c=><button type="button" key={c} title={c} aria-label={`Couleur ${c}`} aria-pressed={selectedColor===c} className={selectedColor===c?"selected":""} style={{"--swatch":colorHex(c)} as React.CSSProperties} onClick={()=>setSelectedColor(c)}><i/></button>)}</div></div>}
+     {sizes.length>0&&<div className="detail-variants"><div className="variant-heading"><b>Taille / format</b><span>{selectedSize||"Choisir"}</span></div><div className="size-options">{sizes.map(s=><button type="button" key={s} className={selectedSize===s?"active":""} onClick={()=>setSelectedSize(s)}>{s}</button>)}</div></div>}
+     {variants.length>0&&!colors.length&&!sizes.length&&<div className="detail-variants"><b>Options disponibles</b><div className="variant-pills">{variants.map(v=><button type="button" key={v.id} className={chosen?.id===v.id?"active":""} onClick={()=>{setSelectedColor("");setSelectedSize(v.id)}}>{v.name}</button>)}</div></div>}
+     {chosen&&<p className="variant-stock-note">Variante sélectionnée : {chosen.name} · {chosen.stock_quantity} disponible(s)</p>}
+     <div className="detail-actions"><Link className="discover" href={`/messages?store=${product.store_id}`}>Contacter la boutique <span>↗</span></Link><Link className="detail-store-link" href="/stores">Découvrir les boutiques →</Link></div>
+     <div className="product-detail-meta"><span>Référence : {product.id.slice(0,8).toUpperCase()}</span><span>Vendeur : {product.store_name}</span></div>
+     <small className="detail-note">Les commandes et le paiement restent soumis aux options actuellement disponibles sur Myteck Shop.</small>
+    </section>
+   </div>
+   <section className="product-description-panel"><p className="eyebrow">EN SAVOIR PLUS</p><h2>À propos de ce produit</h2><p>{product.description||"Pour toute question concernant les caractéristiques, la disponibilité ou la livraison, contactez directement la boutique."}</p></section>
+  </>}
+ </main>
+}
