@@ -9,5 +9,5 @@ export async function GET(_request:Request,ctx:Ctx){
   db.prepare("SELECT id,source_url,alt_text,sort_order FROM product_images WHERE product_id=? ORDER BY sort_order,created_at").bind(productId).all(),
   db.prepare("SELECT id,name,options_json,price_minor,stock_quantity FROM product_variants WHERE product_id=? AND is_active=1 ORDER BY created_at").bind(productId).all()
  ]);
- return json({product,images:images.results.map((x:any)=>({...x,url:x.source_url||"/api/images/"+x.id})),variants:variants.results});
+ return json({product,images:images.results.map((item)=>{const x=item as {id:string;source_url:string|null;alt_text:string|null;sort_order:number};return {...x,url:x.source_url||"/api/images/"+x.id}}),variants:variants.results});
 }
