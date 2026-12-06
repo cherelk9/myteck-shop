@@ -6,7 +6,7 @@ type Statement = {
   all<T = Record<string, unknown>>(): Promise<{ results: T[] }>;
   run(): Promise<unknown>;
 };
-type Database = { prepare(sql: string): Statement };
+type Database = { prepare(sql: string): Statement; batch<T = unknown>(statements: Statement[]): Promise<T[]> };
 
 export async function getDb() {
   const { env } = getCloudflareContext();
