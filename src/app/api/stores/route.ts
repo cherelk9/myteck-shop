@@ -26,15 +26,18 @@ export async function POST(request: Request) {
   const collision = await db.prepare("SELECT id FROM stores WHERE slug=?").bind(slug).first();
   if (collision) return json({ error: "Ce nom de boutique est déjà pris. Essayez un nom différent." }, 409);
   const id = crypto.randomUUID();
+  const currency = body.currency === "XAF" ? "XAF" : "XAF";
   try {
-    await db.prepare("INSERT INTO stores (id,owner_user_id,name,slug,description,contact_email,contact_phone,status) VALUES (?,?,?,?,?,?,?,'active')")
-      .bind(id, user.id, name, slug, body.description?.trim() || null, user.email, body.phone?.trim() || user.phone).run();
-    await db.prepare("INSERT INTO store_memberships (id,store_id,user_id,role,status) VALUES (?,?,?,'owner','active')")
-      .bind(crypto.randomUUID(), id, user.id).run();
-    await db.prepare("INSERT INTO store_subscriptions (id,store_id,plan_id,status) VALUES (?,?,'plan-free','active')")
-      .bind(crypto.randomUUID(), id).run();
-    return json({ store: { id, name, slug, status: "active", currency: body.currency || "XAF" } }, 201);
+    await db.batch([
+      db.prepare("INSERT INTO stores (id,owner_user_id,name,slug,description,contact_email,contact_phone,currency,status) VALUES (?,?,?,?,?,?,?,?,'active')")
+        .bind(id, user.id, name, slug, body.description?.trim().slice(0,500) || null, user.email, body.phone?.trim().slice(0,40) || user.phone, currency),
+      db.prepare("INSERT INTO store_memberships (id,store_id,user_id,role,status) VALUES (?,?,?,'owner','active')")
+        .bind(crypto.randomUUID(), id, user.id),
+      db.prepare("INSERT INTO store_subscriptions (id,store_id,plan_id,status) VALUES (?,?,'plan-free','active')")
+        .bind(crypto.randomUUID(), id)
+    ]);
+    return json({ store: { id, name, slug, status: "active", currency } }, 201);
   } catch {
-    return json({ error: "La boutique n'a pas pu être créée. Réessayez." }, 500);
+    return json({ error: "La boutique n'a pas pu être créée intégralement. Réessayez." }, 500);
   }
 }
