@@ -3,7 +3,7 @@ import { clearSessionCookie, digest, getDb, json } from "@/lib/shop";
 export const dynamic = "force-dynamic";
 
 export async function POST(request: Request) {
-  const raw = (request.headers.get("cookie") ?? "").match(/(?:^|;\\s*)myteck_session=([^;]+)/)?.[1];
+  const raw = (request.headers.get("cookie") ?? "").match(/(?:^|;\s*)myteck_session=([^;]+)/)?.[1];
   if (raw) {
     try {
       const token = decodeURIComponent(raw);
