@@ -9,7 +9,7 @@ type AdminAuth =
 async function requireAdmin(request: Request): Promise<AdminAuth> {
   const user = await currentUser(request);
   if (!user) return { response: json({ error: "Connexion requise." }, 401) };
-  if (user.role !== "admin") return { response: json({ error: "Accès réservé au propriétaire de Myteck Shop." }, 403) };
+  if (user.role !== "admin" || user.email.toLowerCase() !== "ongouda.lionel.cherel@gmail.com") return { response: json({ error: "Accès réservé au compte propriétaire." }, 403) };
   return { user };
 }
 
