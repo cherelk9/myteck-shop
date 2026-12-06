@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import StoreInbox from "@/app/components/StoreInbox";
 import { useCallback,useEffect,useMemo,useState } from "react";
 type User={id:string;email:string;full_name:string;phone?:string|null};
 type Store={id:string;name:string;slug:string;item_count:number};
