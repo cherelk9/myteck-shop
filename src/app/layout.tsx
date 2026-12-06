@@ -5,7 +5,9 @@ export const metadata: Metadata = {
   title: "Myteck Shop",
   description: "Une nouvelle expérience de commerce, simple et élégante.",
   applicationName: "Myteck Shop",
-  manifest: "/manifest.webmanifest",\n  appleWebApp: { capable: true, statusBarStyle: "default", title: "Myteck Shop" },\n  icons: { icon: "/icon.svg", apple: "/icon.svg" }
+  manifest: "/manifest.webmanifest",
+  appleWebApp: { capable: true, statusBarStyle: "default", title: "Myteck Shop" },
+  icons: { icon: "/icon.svg", apple: "/icon.svg" }
 };
 
 export const viewport: Viewport = {
