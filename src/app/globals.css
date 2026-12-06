@@ -416,3 +416,14 @@ footer{order:4}
 .service-drawer a div,.service-drawer>button div{display:grid;gap:5px}
 .service-drawer b{font-size:13px}.service-drawer small{font-size:10px;color:var(--muted)}
 @media(max-width:650px){.nav{gap:10px}.nav-note{display:none}.nav-actions{margin-left:auto}.nav-actions .cart{padding:9px 11px}.menu-trigger{padding:9px 12px}#market{padding-top:35px}}
+
+/* Header actions: orders cart, notifications bell and M-Store identity */
+.nav-actions{gap:9px}
+.icon-action{position:relative;width:42px;height:42px;display:inline-grid;place-items:center;border:1px solid var(--line);border-radius:50%;background:#fff;color:var(--ink);cursor:pointer;padding:0}
+.icon-action svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.notification-action i{position:absolute;right:-3px;top:-4px;min-width:17px;height:17px;padding:0 4px;border-radius:20px;background:#c8f169;color:#171816;font-size:9px;font-style:normal;font-weight:800;display:grid;place-items:center}
+.mstore-action{display:inline-flex;align-items:center;gap:8px;border:1px solid #dfe6d2;border-radius:24px;padding:6px 13px 6px 7px;background:#f4f8ec;color:#29351b;font-size:11px;font-weight:700;cursor:pointer}
+.mstore-mark{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:#dff0bd}
+.mstore-mark svg{width:22px;height:22px;fill:none;stroke:#405b20;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.icon-action:focus-visible,.mstore-action:focus-visible{outline:3px solid #a8cf62;outline-offset:3px}
+@media(max-width:650px){.nav-actions{gap:6px}.icon-action{width:37px;height:37px}.mstore-action{gap:5px;padding:4px 9px 4px 5px}.mstore-mark{width:27px;height:27px}.mstore-action>span:last-child{font-size:10px}}
