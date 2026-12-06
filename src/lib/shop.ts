@@ -31,7 +31,7 @@ export async function digest(value: string) {
 }
 
 function readSessionToken(request: Request) {
-  const raw = (request.headers.get("cookie") ?? "").match(/(?:^|;\\s*)myteck_session=([^;]+)/)?.[1];
+  const raw = (request.headers.get("cookie") ?? "").match(/(?:^|;\s*)myteck_session=([^;]+)/)?.[1];
   if (!raw) return null;
   try {
     return decodeURIComponent(raw);
