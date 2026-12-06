@@ -112,3 +112,14 @@ CREATE TABLE IF NOT EXISTS delivery_location_events (
   created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
 CREATE INDEX IF NOT EXISTS idx_delivery_events_order ON delivery_location_events(order_id,created_at DESC);
+
+INSERT OR IGNORE INTO categories(id,name,slug,description,sort_order) VALUES
+('cat-food','Alimentation','alimentation','Produits alimentaires et boissons.',1),
+('cat-fashion','Vêtements & mode','vetements-mode','Vêtements, chaussures et accessoires.',2),
+('cat-documents','Documents','documents','Documents numériques, livres et fichiers.',3),
+('cat-electronics','Électronique','electronique','Téléphones, informatique et accessoires.',4),
+('cat-appliances','Électroménager','electromenager','Appareils et équipements domestiques.',5),
+('cat-beauty','Beauté & santé','beaute-sante','Beauté, soins et bien-être.',6),
+('cat-home','Maison & décoration','maison-decoration','Maison, meubles et décoration.',7),
+('cat-services','Services','services','Prestations et services professionnels.',8),
+('cat-other','Autres','autres','Autres catégories.',99);
