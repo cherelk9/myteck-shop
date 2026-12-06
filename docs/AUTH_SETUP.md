@@ -41,3 +41,7 @@ La migration `0005_auth_providers_and_password_reset.sql` doit être appliquée 
 - Les secrets restent dans les variables/secrets du Worker, jamais dans le dépôt.
 - Les jetons de réinitialisation sont stockés sous forme de hash, expirent après 30 minutes et ne peuvent être utilisés qu’une fois.
 - Les comptes Google/Apple sont liés à une adresse e-mail vérifiée.
+
+
+## Activation
+Les écrans de connexion affichent les fournisseurs ; les flux sont activés dès que leurs secrets sont présents dans l’environnement du Worker et que la migration D1 est appliquée. Les parcours de récupération affichent un message explicite si l’expéditeur e-mail n’est pas encore configuré.
