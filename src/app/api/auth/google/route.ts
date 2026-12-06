@@ -2,7 +2,7 @@ import {getCloudflareContext} from "@opennextjs/cloudflare";
 export const dynamic="force-dynamic";
 export async function GET(request:Request){
  const {env}=getCloudflareContext();const config=env as unknown as {GOOGLE_CLIENT_ID?:string};
- if(!config.GOOGLE_CLIENT_ID){const u=new URL("/",request.url);u.searchParams.set("auth","google-not-configured");u.hash="account";return Response.redirect(u,303);}
+ if(!config.GOOGLE_CLIENT_ID){const u=new URL("/login",request.url);u.searchParams.set("auth","google-not-configured");u.hash="account";return Response.redirect(u,303);}
  const state=crypto.randomUUID(),nonce=crypto.randomUUID();
  const callback=new URL("/api/auth/google/callback",request.url).toString();
  const url=new URL("https://accounts.google.com/o/oauth2/v2/auth");
