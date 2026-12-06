@@ -1,0 +1,3 @@
+import {getCloudflareContext} from "@opennextjs/cloudflare";import {getDb} from "@/lib/shop";
+export const dynamic="force-dynamic";
+export async function GET(_r:Request,ctx:{params:Promise<{storeId:string}>}){const {storeId}=await ctx.params;const db=await getDb();const row=await db.prepare("SELECT logo_key FROM stores WHERE id=?").bind(storeId).first<{logo_key:string|null}>();if(!row?.logo_key)return new Response("Not found",{status:404});const {env}=getCloudflareContext();const kv=(env as unknown as {ASSETS_KV:{get(k:string):Promise<Uint8Array|null>}}).ASSETS_KV;const bytes=await kv.get(row.logo_key);if(!bytes)return new Response("Not found",{status:404});return new Response(bytes,{headers:{"Content-Type":"image/webp","Cache-Control":"public, max-age=3600"}});}
