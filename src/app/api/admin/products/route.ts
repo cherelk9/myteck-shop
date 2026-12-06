@@ -9,6 +9,33 @@ async function requireAdmin(request: Request) {
 export async function GET(request:Request){
  const auth=await requireAdmin(request);if("response" in auth)return auth.response;
  const db=await getDb();
+ let demoStore=await db.prepare("SELECT id FROM stores WHERE owner_user_id=? ORDER BY created_at LIMIT 1").bind(auth.user.id).first<{id:string}>();
+ if(!demoStore){
+  const id=crypto.randomUUID();
+  await db.batch([
+   db.prepare("INSERT INTO stores (id,owner_user_id,name,slug,description,contact_email,currency,status) VALUES (?,?,? ,?,?,?,'XAF','active')").bind(id,auth.user.id,"Myteck Shop Démo","myteck-shop-demo-"+id.slice(0,6),"Boutique de démonstration pour tester le catalogue et les commandes.",auth.user.email),
+   db.prepare("INSERT INTO store_memberships (id,store_id,user_id,role,status) VALUES (?,?,?,'owner','active')").bind(crypto.randomUUID(),id,auth.user.id),
+   db.prepare("INSERT INTO store_subscriptions (id,store_id,plan_id,status) VALUES (?,?,'plan-free','active')").bind(crypto.randomUUID(),id)
+  ]);
+  demoStore={id};
+ }
+ const existing=await db.prepare("SELECT COUNT(*) AS total FROM products WHERE store_id=?").bind(demoStore.id).first<{total:number}>();
+ if((existing?.total??0)===0){
+  const samples=[
+   {name:"Smartphone Nova X",description:"Smartphone polyvalent avec grand écran, appareil photo haute résolution et batterie longue durée.",price:125000,stock:8,cat:"cat-electronics",img:"https://images.unsplash.com/photo-1592750475338-74b7b21085ab?auto=format&fit=crop&w=900&q=85"},
+   {name:"Casque audio sans fil",description:"Casque Bluetooth confortable pour la musique, les appels et le travail au quotidien.",price:28500,stock:15,cat:"cat-electronics",img:"https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=900&q=85"},
+   {name:"Sneakers Urban",description:"Chaussures au style urbain, légères et adaptées à un usage quotidien.",price:32000,stock:12,cat:"cat-fashion",img:"https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=900&q=85"},
+   {name:"Montre Classic",description:"Montre élégante au design minimaliste, idéale pour compléter une tenue.",price:45000,stock:6,cat:"cat-fashion",img:"https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=900&q=85"},
+   {name:"Enceinte portable",description:"Enceinte compacte pour écouter vos playlists à la maison ou en déplacement.",price:19500,stock:10,cat:"cat-electronics",img:"https://images.unsplash.com/photo-1608043152269-423dbba4e7e1?auto=format&fit=crop&w=900&q=85"}
+  ];
+  const statements=[];
+  for(const p of samples){
+   const id=crypto.randomUUID(),slug=p.name.toLowerCase().replace(/[^a-z0-9]+/g,"-")+"-"+id.slice(0,6);
+   statements.push(db.prepare("INSERT INTO products (id,store_id,category_id,name,slug,description,price_minor,currency,stock_quantity,status,item_type) VALUES (?,?,?,?,?,?,?,'XAF',?,'active','product')").bind(id,demoStore.id,p.cat,p.name,slug,p.description,p.price*100,p.stock));
+   statements.push(db.prepare("INSERT INTO product_images (id,product_id,object_key,source_url,alt_text,sort_order) VALUES (?,?,?,?,?,0)").bind(crypto.randomUUID(),id,"demo:"+id,p.img,p.name));
+  }
+  await db.batch(statements);
+ }
  const rows=await db.prepare(`SELECT p.id,p.store_id,p.name,p.description,p.price_minor,p.currency,p.stock_quantity,p.status,p.item_type,s.name AS store_name,(SELECT source_url FROM product_images pi WHERE pi.product_id=p.id ORDER BY pi.sort_order LIMIT 1) AS image_url FROM products p JOIN stores s ON s.id=p.store_id ORDER BY p.created_at DESC LIMIT 250`).all();
  return json({products:rows.results});
 }
