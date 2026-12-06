@@ -40,7 +40,8 @@ export async function POST(request:Request,ctx:Ctx){
   db.prepare("INSERT INTO orders(id,order_number,store_id,user_id,customer_name,customer_email,customer_phone,shipping_address_json,subtotal_minor,total_minor,currency,status,payment_method,payment_status,notes,customer_lat,customer_lng,customer_location_shared_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,'pending','not_configured','pending',?,?,?,?)")
    .bind(id,number,storeId,user.id,body.customerName?.trim()||user.full_name,body.email?.trim()||user.email,body.phone.trim(),JSON.stringify(address),subtotal,subtotal,store.currency,body.notes?.trim()||null,body.latitude??null,body.longitude??null,body.latitude!=null&&body.longitude!=null?new Date().toISOString():null),
   ...lines.map(l=>db.prepare("INSERT INTO order_items(id,order_id,product_id,product_name,sku,unit_price_minor,quantity,line_total_minor) VALUES(?,?,?,?,?,?,?,?)").bind(l.id,id,l.productId,l.name,l.sku,l.price,l.qty,l.total)),
-  db.prepare("INSERT INTO notifications(id,store_id,type,title,body,data_json) VALUES(?,?,'new_order','Nouvelle commande',?,?)").bind(crypto.randomUUID(),storeId,`Commande ${number} reçue.`,JSON.stringify({orderId:id}))
+  db.prepare("INSERT INTO notifications(id,store_id,type,title,body,data_json) VALUES(?,?,'new_order','Nouvelle commande',?,?)").bind(crypto.randomUUID(),storeId,`Commande ${number} reçue.`,JSON.stringify({orderId:id})),
+  db.prepare("INSERT INTO notifications(id,user_id,type,title,body,data_json) VALUES(?,?,'order_created','Commande enregistrée',?,?)").bind(crypto.randomUUID(),user.id,`Votre commande ${number} a bien été transmise à ${store.name}.`,JSON.stringify({orderId:id,storeId}))
  ];
  try{
   await db.batch(statements);
