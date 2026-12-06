@@ -2,21 +2,28 @@
 
 Boutique e-commerce indépendante. Ce dépôt ne partage aucune configuration applicative avec MyTeck Docs, MyTeck Play, NovaShop ou WhatsApp Assistant.
 
-## Stack initiale
+## Stack
 
 - Next.js + TypeScript
 - Cloudflare Workers via OpenNext
+- Cloudflare D1 (base dédiée `myteck-shop-db`, juridiction UE)
+- Cloudflare R2 prévu pour les images et fichiers (activation du service encore requise dans le tableau de bord Cloudflare)
 - GitHub Actions pour les contrôles et le déploiement
-- Supabase isolé prévu pour Auth/Postgres/Storage (à provisionner dans un espace gratuit distinct)
+
+## Données
+
+Le schéma initial se trouve dans `migrations/0001_initial.sql`. Il prépare les tables pour les comptes, sessions, adresses, catégories, produits, variantes, images, paniers, commandes, mouvements de stock, coupons, paramètres et journal d'audit.
+
+La base D1 de production a été créée et le schéma initial a été appliqué. Les fonctionnalités applicatives qui utilisent ces tables doivent encore être implémentées et testées.
 
 ## Qualité et déploiement
 
-Les pull requests et les pushes sur `main` exécutent lint, vérification TypeScript et build Cloudflare. Le déploiement de production est conditionné à la présence des secrets GitHub `CLOUDFLARE_API_TOKEN` et `CLOUDFLARE_ACCOUNT_ID`.
+Les pull requests et les pushes sur `main` exécutent lint, vérification TypeScript et build Cloudflare. Le workflow applique les migrations D1 distantes avant le déploiement lorsque les secrets GitHub `CLOUDFLARE_API_TOKEN` et `CLOUDFLARE_ACCOUNT_ID` sont configurés. Si ces secrets sont absents, le déploiement est volontairement ignoré.
 
-## Variables
+## Variables et sécurité
 
 Copier `.env.example` dans un fichier local ignoré par Git. Les clés serveur ne doivent jamais être préfixées par `NEXT_PUBLIC_`. Aucun secret ne doit être commité.
 
 ## État
 
-Socle initial uniquement : la boutique, les comptes, le catalogue, les commandes et l'administration restent à construire et tester avant mise en production.
+Infrastructure D1 créée et schéma initial installé. Le stockage R2, les secrets GitHub, le déploiement du Worker et les fonctionnalités de la boutique restent à finaliser et vérifier avant mise en production.
