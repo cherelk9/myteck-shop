@@ -36,7 +36,39 @@ export async function GET(request:Request){
   }
   await db.batch(statements);
  }
- const rows=await db.prepare(`SELECT p.id,p.store_id,p.name,p.description,p.price_minor,p.currency,p.stock_quantity,p.status,p.item_type,s.name AS store_name,(SELECT source_url FROM product_images pi WHERE pi.product_id=p.id ORDER BY pi.sort_order LIMIT 1) AS image_url FROM products p JOIN stores s ON s.id=p.store_id ORDER BY p.created_at DESC LIMIT 250`).all();
+
+ const extraSamples=[
+  {name:"Chemise en lin",description:"Chemise légère en lin, coupe décontractée et finitions soignées. Disponible en plusieurs tailles et coloris.",price:18500,stock:18,cat:"cat-fashion",img:"https://images.unsplash.com/photo-1598033129183-c4f50c736f10?auto=format&fit=crop&w=900&q=85",colors:["Blanc","Beige","Bleu"],sizes:["S","M","L","XL"]},
+  {name:"Sac à dos urbain",description:"Sac à dos polyvalent avec compartiment ordinateur et rangements pratiques.",price:24500,stock:10,cat:"cat-fashion",img:"https://images.unsplash.com/photo-1553062407-98eeb64c6a62?auto=format&fit=crop&w=900&q=85",colors:["Noir","Gris","Vert"]},
+  {name:"Riz parfumé 5 kg",description:"Riz parfumé soigneusement conditionné pour les repas du quotidien.",price:6500,stock:35,cat:"cat-food",img:"https://images.unsplash.com/photo-1586201375761-83865001e31c?auto=format&fit=crop&w=900&q=85"},
+  {name:"Coffret soin visage",description:"Coffret de soins visage pour une routine quotidienne simple et agréable.",price:22000,stock:14,cat:"cat-beauty",img:"https://images.unsplash.com/photo-1608248543803-ba4f8c70ae0b?auto=format&fit=crop&w=900&q=85"},
+  {name:"Lampe de table design",description:"Lampe décorative pour apporter une lumière douce à votre espace.",price:27500,stock:9,cat:"cat-home",img:"https://images.unsplash.com/photo-1507473885765-e6ed057f782c?auto=format&fit=crop&w=900&q=85",colors:["Noir","Blanc","Doré"]},
+  {name:"Mixeur compact",description:"Mixeur compact et pratique pour les préparations culinaires quotidiennes.",price:39500,stock:7,cat:"cat-appliances",img:"https://images.unsplash.com/photo-1570222094114-d054a817e56b?auto=format&fit=crop&w=900&q=85"},
+  {name:"Livre : mieux s'organiser",description:"Un guide pratique pour structurer ses journées et développer de bonnes habitudes.",price:9500,stock:20,cat:"cat-documents",img:"https://images.unsplash.com/photo-1544947950-fa07a98d237f?auto=format&fit=crop&w=900&q=85"},
+  {name:"Tablette éducative",description:"Tablette polyvalente pour apprendre, lire et consulter des contenus numériques.",price:89000,stock:5,cat:"cat-electronics",img:"https://images.unsplash.com/photo-1544244015-0df4b3ffc6b0?auto=format&fit=crop&w=900&q=85",colors:["Noir","Argent"],sizes:["64 Go","128 Go"]},
+  {name:"Fauteuil contemporain",description:"Assise confortable au style contemporain pour le salon ou le bureau.",price:78000,stock:4,cat:"cat-home",img:"https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?auto=format&fit=crop&w=900&q=85",colors:["Beige","Gris","Vert"]},
+  {name:"Baskets Street",description:"Baskets confortables au style streetwear, pensées pour le quotidien.",price:36500,stock:16,cat:"cat-fashion",img:"https://images.unsplash.com/photo-1495555961986-6d4c1ecb7be3?auto=format&fit=crop&w=900&q=85",colors:["Blanc","Noir","Rouge"],sizes:["39","40","41","42","43","44"]}
+ ];
+ const plan=await db.prepare("SELECT sp.product_limit FROM store_subscriptions ss JOIN subscription_plans sp ON sp.id=ss.plan_id WHERE ss.store_id=? AND ss.status IN ('active','trialing') ORDER BY ss.created_at DESC LIMIT 1").bind(demoStore.id).first<{product_limit:number}>();
+ const countNow=await db.prepare("SELECT COUNT(*) AS total FROM products WHERE store_id=? AND item_type='product'").bind(demoStore.id).first<{total:number}>();
+ let slots=Math.max(0,(plan?.product_limit??20)-(countNow?.total??0));
+ for(const p of extraSamples){
+  if(slots<=0)break;
+  const found=await db.prepare("SELECT id FROM products WHERE store_id=? AND name=?").bind(demoStore.id,p.name).first<{id:string}>();
+  if(found)continue;
+  const id=crypto.randomUUID(),slug=p.name.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-")+"-"+id.slice(0,6);
+  const statements=[
+   db.prepare("INSERT INTO products(id,store_id,category_id,name,slug,description,price_minor,currency,stock_quantity,status,item_type) VALUES(?,?,?,?,?,?,?,'XAF',?,'active','product')").bind(id,demoStore.id,p.cat,p.name,slug,p.description,p.price*100,p.stock),
+   db.prepare("INSERT INTO product_images(id,product_id,object_key,source_url,alt_text,sort_order) VALUES(?,?,?,?,?,0)").bind(crypto.randomUUID(),id,"demo:"+id,p.img,p.name)
+  ];
+  const colors=p.colors||[],sizes=p.sizes||[];
+  if(colors.length||sizes.length){
+   const cs=colors.length?colors:[""],ss=sizes.length?sizes:[""];
+   for(const color of cs)for(const size of ss){const options={...(color?{Couleur:color}:{}),...(size?{Taille:size}:{})};const variantName=[color,size].filter(Boolean).join(" / ");statements.push(db.prepare("INSERT INTO product_variants(id,product_id,name,options_json,stock_quantity) VALUES(?,?,?,?,?)").bind(crypto.randomUUID(),id,variantName,JSON.stringify(options),1));}
+  }
+  await db.batch(statements);slots--;
+ }
+\n const rows=await db.prepare(`SELECT p.id,p.store_id,p.name,p.description,p.price_minor,p.currency,p.stock_quantity,p.status,p.item_type,s.name AS store_name,(SELECT source_url FROM product_images pi WHERE pi.product_id=p.id ORDER BY pi.sort_order LIMIT 1) AS image_url FROM products p JOIN stores s ON s.id=p.store_id ORDER BY p.created_at DESC LIMIT 250`).all();
  return json({products:rows.results});
 }
 export async function POST(request:Request){
