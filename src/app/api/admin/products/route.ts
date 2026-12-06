@@ -37,7 +37,7 @@ export async function GET(request:Request){
   await db.batch(statements);
  }
 
- const extraSamples=[
+ const extraSamples:Array<{name:string;description:string;price:number;stock:number;cat:string;img:string;colors?:string[];sizes?:string[]}>= [
   {name:"Chemise en lin",description:"Chemise légère en lin, coupe décontractée et finitions soignées. Disponible en plusieurs tailles et coloris.",price:18500,stock:18,cat:"cat-fashion",img:"https://images.unsplash.com/photo-1598033129183-c4f50c736f10?auto=format&fit=crop&w=900&q=85",colors:["Blanc","Beige","Bleu"],sizes:["S","M","L","XL"]},
   {name:"Sac à dos urbain",description:"Sac à dos polyvalent avec compartiment ordinateur et rangements pratiques.",price:24500,stock:10,cat:"cat-fashion",img:"https://images.unsplash.com/photo-1553062407-98eeb64c6a62?auto=format&fit=crop&w=900&q=85",colors:["Noir","Gris","Vert"]},
   {name:"Riz parfumé 5 kg",description:"Riz parfumé soigneusement conditionné pour les repas du quotidien.",price:6500,stock:35,cat:"cat-food",img:"https://images.unsplash.com/photo-1586201375761-83865001e31c?auto=format&fit=crop&w=900&q=85"},
