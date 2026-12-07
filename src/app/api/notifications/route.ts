@@ -47,10 +47,10 @@ export async function DELETE(request:Request){
  const ids=[...new Set(stores.results.map(x=>x.store_id))];
  const placeholders=ids.map(()=>" ?").join(",").replaceAll(" ","");
  if(body.all){
-  await db.prepare("DELETE FROM notifications WHERE user_id=?").bind(user.id).run();
+  await db.prepare("DELETE FROM notifications WHERE user_id=? AND store_id IS NULL").bind(user.id).run();
   if(ids.length)await db.prepare("INSERT OR IGNORE INTO notification_dismissals(notification_id,user_id) SELECT id,? FROM notifications WHERE store_id IN ("+placeholders+")").bind(user.id,...ids).run();
  }else{
-  await db.prepare("DELETE FROM notifications WHERE id=? AND user_id=?").bind(body.id,user.id).run();
+  await db.prepare("DELETE FROM notifications WHERE id=? AND user_id=? AND store_id IS NULL").bind(body.id,user.id).run();
   if(ids.length)await db.prepare("INSERT OR IGNORE INTO notification_dismissals(notification_id,user_id) SELECT id,? FROM notifications WHERE id=? AND store_id IN ("+placeholders+")").bind(user.id,body.id,...ids).run();
  }
  return json({deleted:true});
