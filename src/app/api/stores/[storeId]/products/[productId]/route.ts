@@ -31,3 +31,15 @@ export async function DELETE(request: Request, context: Context) {
 
   return json({ deleted: true, productId, name: product.name });
 }
+
+export async function PATCH(request:Request,context:Context){
+ const user=await currentUser(request);if(!user)return json({error:"Connexion requise."},401);
+ const {storeId,productId}=await context.params;
+ if(!await canManage(storeId,user.id))return json({error:"Accès refusé."},403);
+ const body=await request.json() as {brand?:string|null};
+ const brand=body.brand?.trim().slice(0,80)||null;
+ const db=await getDb();
+ const result=await db.prepare("UPDATE products SET brand=?,updated_at=datetime('now') WHERE id=? AND store_id=? AND status!='archived'").bind(brand,productId,storeId).run();
+ if(!(result as {meta?:{changes?:number}}).meta?.changes)return json({error:"Produit introuvable."},404);
+ return json({saved:true,brand});
+}
