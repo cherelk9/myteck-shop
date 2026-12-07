@@ -975,3 +975,18 @@ input,select,textarea{max-width:100%}
 .location-empty button{margin-top:18px;border:0;border-radius:999px;padding:11px 17px;background:#eef0ff;color:#5965d9;font-size:11px;font-weight:800}
 @media(max-width:900px){.location-workspace{grid-template-columns:1fr}.location-orders-list{max-height:270px}.location-map-card>iframe{height:350px}}
 @media(max-width:650px){.location-summary{grid-template-columns:1fr;gap:8px}.location-summary article{padding:13px 15px}.location-summary-icon{width:37px;height:37px;flex-basis:37px}.location-summary strong{font-size:19px}.location-map-head{padding:15px;align-items:flex-start}.location-map-card>iframe{height:300px}.location-map-footer{align-items:stretch;flex-direction:column;padding:14px}.location-map-footer a{width:100%}.location-orders-list{max-height:250px}}
+
+.live-notification-toast{position:fixed;z-index:250;top:14px;left:50%;right:auto;width:min(460px,calc(100vw - 24px));min-height:68px;transform:translateX(-50%);display:flex;align-items:center;gap:10px;padding:12px 14px;background:#20271e;color:#fff;border:1px solid #424b39;border-radius:16px;box-shadow:0 18px 55px #10150d40;animation:myteckToastDrop .6s cubic-bezier(.2,.8,.2,1) both}
+.live-notification-icon{flex:0 0 36px;width:36px;height:36px;display:grid;place-items:center;border-radius:12px;background:#d9f28d;color:#27321b;font-size:20px}
+.live-notification-copy{display:grid;gap:4px;min-width:0;flex:1}
+.live-notification-toast b{font-size:11px}
+.live-notification-toast small{font-size:10px;color:#d4d9cb;line-height:1.35}
+.live-notification-action{font-size:10px;font-weight:700;color:#d9f28d;white-space:nowrap}
+.live-notification-close{border:0;background:transparent;color:#fff;font-size:20px;line-height:1;padding:4px;cursor:pointer}
+@keyframes myteckToastDrop{0%{opacity:0;transform:translate(-50%,-130%)}18%{opacity:1;transform:translate(-50%,0)}82%{opacity:1;transform:translate(-50%,0)}100%{opacity:0;transform:translate(-50%,-8px)}}
+.invoice-action-buttons{display:flex;gap:8px;flex-wrap:wrap}
+.invoice-download-progress{max-width:900px;margin:0 auto 16px;padding:14px 16px;background:#fff;border:1px solid #e5e8df;border-radius:12px;display:grid;grid-template-columns:1fr auto;gap:10px;font-size:11px}
+.invoice-download-progress i{grid-column:1/-1;height:6px;background:#e8eadf;border-radius:20px;overflow:hidden}
+.invoice-download-progress i span{display:block;height:100%;background:#a8d85b;border-radius:20px;transition:width .2s ease}
+.invoice-download-success{max-width:900px;margin:0 auto 14px}
+@media(max-width:560px){.live-notification-toast{top:8px}.invoice-actions{align-items:flex-start;gap:10px;flex-wrap:wrap}.invoice-action-buttons{width:100%}.invoice-action-buttons button{flex:1}}
