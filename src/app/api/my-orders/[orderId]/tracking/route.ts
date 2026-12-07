@@ -12,5 +12,5 @@ export async function GET(request:Request,ctx:Ctx){
    (SELECT CASE WHEN pi.source_url IS NOT NULL THEN pi.source_url ELSE '/api/images/'||pi.id END FROM product_images pi WHERE pi.product_id=p.id ORDER BY pi.sort_order LIMIT 1) AS image_url
    FROM order_items oi LEFT JOIN products p ON p.id=oi.product_id LEFT JOIN stores s ON s.id=p.store_id WHERE oi.order_id=?`).bind(orderId).all()
  ]);
- return json({order,events:events.results,items:items.results});
+ const timeline=events.results as {status:string;note:string;created_at:string}[];\n const last=timeline[timeline.length-1];\n if(!last||last.status!==String(order.status)){timeline.push({status:String(order.status),note:"Dernier état de la commande",created_at:String(order.confirmed_at||order.created_at)});}\n return json({order,events:timeline,items:items.results});
 }
