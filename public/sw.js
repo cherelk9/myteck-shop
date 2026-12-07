@@ -35,5 +35,5 @@ self.addEventListener("fetch", event => {
     })());
     return;
   }
-  event.respondWith((async()=>{try{const response=await fetch(request);if(response.ok&&(url.pathname.startsWith("/_next/static/")||url.pathname.startsWith("/fonts/"))){const cache=await caches.open(VERSION);await cache.put(request,response.clone());}return response;}catch{return (await caches.match(request))||new Response("",{status:504});}})());
+  event.respondWith((async()=>{try{const response=await fetch(request);if(response.ok&&(url.pathname.startsWith("/_next/static/")||url.pathname.startsWith("/fonts/")||request.headers.get("RSC")==="1"||url.searchParams.has("_rsc"))){const cache=await caches.open(VERSION);await cache.put(request,response.clone());}return response;}catch{return (await caches.match(request))||new Response("",{status:504});}})());
 });
