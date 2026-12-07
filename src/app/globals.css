@@ -1048,3 +1048,6 @@ input,select,textarea{max-width:100%}
 @keyframes detailRise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
 @media(max-width:760px){.product-detail-page{padding-top:15px}.product-detail-info{padding:20px;border-radius:22px}.product-hero-image{border-radius:22px}.product-detail-info h1{font-size:31px}.product-detail-grid{gap:20px}.product-description-panel{margin-top:20px}}
 @media(prefers-reduced-motion:reduce){.product-gallery,.product-detail-info{animation:none!important}.product-hero-image img,.product-thumbnails button,.color-swatches button,.detail-store-link{transition:none!important}}
+
+.workspace-product-list article{grid-template-columns:minmax(0,1fr) auto auto auto}
+@media(max-width:700px){.workspace-product-list article{grid-template-columns:minmax(0,1fr) auto;gap:9px}.workspace-product-list article>div{grid-column:1/-1}.workspace-product-list article>a,.workspace-product-list article>button{justify-self:start}}
