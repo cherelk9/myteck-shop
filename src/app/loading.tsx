@@ -1,0 +1,1 @@
+export default function Loading(){return <main className="myteck-page-loading" role="status" aria-live="polite"><div className="myteck-loading-orbit"><span>✳</span></div><strong>myteck<span>shop</span></strong><small>Préparation de votre expérience…</small><div className="myteck-loading-track"><i/></div></main>}
