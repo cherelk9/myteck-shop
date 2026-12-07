@@ -5,7 +5,8 @@ import { getDb } from "@/lib/shop";
 type PushEnv = { VAPID_PUBLIC_KEY?: string; VAPID_PRIVATE_KEY?: string; VAPID_SUBJECT?: string };
 export async function publicVapidKey() {
   const { env } = getCloudflareContext();
-  return (env as unknown as PushEnv).VAPID_PUBLIC_KEY || "";
+  const config = env as unknown as PushEnv;
+  return config.VAPID_PUBLIC_KEY && config.VAPID_PRIVATE_KEY && config.VAPID_SUBJECT ? config.VAPID_PUBLIC_KEY : "";
 }
 export async function sendNewProductPush(input: { productId:string; name:string; priceMinor:number; currency:string; storeName:string; imageUrl?:string|null }) {
   const { env } = getCloudflareContext();
