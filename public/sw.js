@@ -1,5 +1,5 @@
-const VERSION = "myteck-store-pwa-v7";
-const APP_SHELL = ["/", "/discovery", "/cart", "/orders", "/notifications", "/profile", "/stores", "/messages", "/m-store", "/create-store", "/login", "/manifest.webmanifest?v=20261207-store", "/icon.svg?v=20261207-store", "/myteck-store-logo.svg", "/myteck-logo.jpg?v=20261207-store"];
+const VERSION = "myteck-store-pwa-v8";
+const APP_SHELL = ["/", "/discovery", "/cart", "/orders", "/notifications", "/profile", "/stores", "/messages", "/m-store", "/create-store", "/login", "/manifest.webmanifest?v=20261207-store", "/myteck-logo.jpg?v=20261207-store"];
 const API_CACHE = "myteck-shop-api-v2";
 
 self.addEventListener("push", event => {
@@ -8,9 +8,9 @@ self.addEventListener("push", event => {
   const title = data.title || "Nouveau produit sur Myteck Store";
   const options = {
     body: data.body || data.productName || "Un nouveau produit vient d’être ajouté.",
-    icon: "/icon.svg",
-    badge: "/icon.svg",
-    image: data.image || "/myteck-store-logo.svg",
+    icon: "/myteck-logo.jpg",
+    badge: "/myteck-logo.jpg",
+    image: data.image || "/myteck-logo.jpg",
     tag: data.productId ? "myteck-product-" + data.productId : "myteck-new-product",
     renotify: false,
     requireInteraction: false,
