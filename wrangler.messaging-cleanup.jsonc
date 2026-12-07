@@ -1,0 +1,16 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "myteck-shop-message-cleanup",
+  "main": "workers/message-cleanup.ts",
+  "compatibility_date": "2026-12-06",
+  "workers_dev": false,
+  "account_id": "698e35d8e600bb02ba6d5f832de6d159",
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "myteck-shop-db",
+      "database_id": "ca960fc5-5a98-4e2f-8f55-a2a8128c2ebf"
+    }
+  ],
+  "triggers": { "crons": ["*/15 * * * *"] }
+}
