@@ -1,5 +1,5 @@
-const VERSION = "myteck-shop-pwa-v5";
-const APP_SHELL = ["/", "/discovery", "/cart", "/orders", "/notifications", "/profile", "/stores", "/messages", "/m-store", "/create-store", "/login", "/manifest.webmanifest", "/icon.svg", "/myteck-logo.jpg"];
+const VERSION = "myteck-shop-pwa-v6";
+const APP_SHELL = ["/", "/discovery", "/cart", "/orders", "/notifications", "/profile", "/stores", "/messages", "/m-store", "/create-store", "/login", "/manifest.webmanifest", "/icon.svg", "/myteck-logo.jpg?v=20261207"];
 const API_CACHE = "myteck-shop-api-v2";
 
 self.addEventListener("push", event => {
