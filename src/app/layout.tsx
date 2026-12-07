@@ -2,13 +2,19 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import "./customer-features.css";
 
+const brandIcon = "/myteck-logo.jpg?v=20261207";
+
 export const metadata: Metadata = {
   title: "Myteck Shop",
   description: "Une nouvelle expérience de commerce, simple et élégante.",
   applicationName: "Myteck Shop",
-  manifest: "/manifest.webmanifest",
+  manifest: "/manifest.webmanifest?v=20261207",
   appleWebApp: { capable: true, statusBarStyle: "default", title: "Myteck Shop" },
-  icons: { icon: "/myteck-logo.jpg", shortcut: "/myteck-logo.jpg", apple: "/myteck-logo.jpg" }
+  icons: {
+    icon: [{ url: brandIcon, type: "image/jpeg", sizes: "192x192" }],
+    shortcut: [{ url: brandIcon, type: "image/jpeg" }],
+    apple: [{ url: brandIcon, type: "image/jpeg", sizes: "192x192" }]
+  }
 };
 export const viewport: Viewport = { themeColor: "#5965e8", width: "device-width", initialScale: 1 };
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
