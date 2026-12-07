@@ -30,6 +30,28 @@ export async function POST(request:Request,ctx:Ctx){
    AND (p.id IS NULL OR p.store_id!=o.store_id OR p.stock_quantity<oi.quantity)
   )`).bind(invoiceId,orderId,order.store_id));
  if(stockLines.length){
+  const owner = await db.prepare("SELECT user_id FROM store_memberships WHERE store_id=? AND role='owner' AND status='active' ORDER BY created_at LIMIT 1")
+    .bind(order.store_id).first<{ user_id: string }>();
+  const grouped = new Map<string, any>();
+  for (const line of stockLines) {
+   const previous = grouped.get(line.product_id);
+   if (previous) previous.quantity += Number(line.quantity);
+   else grouped.set(line.product_id, { ...line, quantity: Number(line.quantity) });
+  }
+  for (const line of grouped.values()) {
+   const remaining = Number(line.stock_quantity) - line.quantity;
+   if (remaining === 0) {
+    statements.push(db.prepare("INSERT INTO notifications(id,store_id,user_id,type,title,body,data_json) SELECT ?,?,?,?,?,?,? WHERE EXISTS (SELECT 1 FROM orders WHERE id=? AND status='confirmed' AND invoice_id=?)")
+     .bind(crypto.randomUUID(), order.store_id, owner?.user_id || null, "stock_out", "Produit en rupture de stock", `Le stock de « ${line.product_name} » est épuisé. Le produit a été retiré automatiquement du catalogue public.`, JSON.stringify({ productId: line.product_id, productName: line.product_name, remaining: 0 }), orderId, invoiceId));
+   } else if (remaining > 0 && remaining < 3 && owner) {
+    const alreadyAlerted = await db.prepare("SELECT id FROM notifications WHERE user_id=? AND type='stock_low' AND data_json LIKE ? LIMIT 1")
+     .bind(owner.user_id, `%"productId":"${line.product_id}"%`).first();
+    if (!alreadyAlerted) {
+     statements.push(db.prepare("INSERT INTO notifications(id,store_id,user_id,type,title,body,data_json) SELECT ?,?,?,?,?,?,? WHERE EXISTS (SELECT 1 FROM orders WHERE id=? AND status='confirmed' AND invoice_id=?)")
+      .bind(crypto.randomUUID(), order.store_id, owner.user_id, "stock_low", "Stock bientôt épuisé", `Il ne reste que ${remaining} unité(s) de « ${line.product_name} ». Pensez à réapprovisionner votre boutique.`, JSON.stringify({ productId: line.product_id, productName: line.product_name, remaining }), orderId, invoiceId));
+    }
+   }
+  }
   const cases=stockLines.map(()=> "WHEN ? THEN ?").join(" ");
   const ids=stockLines.map(()=>"?").join(",");
   const params:any[]=[];for(const l of stockLines)params.push(l.product_id,l.quantity);

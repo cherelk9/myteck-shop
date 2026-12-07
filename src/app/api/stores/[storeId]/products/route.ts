@@ -16,7 +16,7 @@ export async function GET(request: Request, context: Context) {
   const { storeId } = await context.params;
   if (!await canManage(storeId, user.id)) return json({ error: "Accès refusé." }, 403);
   const db = await getDb();
-  const result = await db.prepare("SELECT id,name,description,sku,price_minor,currency,stock_quantity,status,item_type,created_at FROM products WHERE store_id=? ORDER BY created_at DESC")
+  const result = await db.prepare("SELECT id,name,description,sku,price_minor,currency,stock_quantity,status,item_type,created_at FROM products WHERE store_id=? AND status='active' ORDER BY created_at DESC")
     .bind(storeId).all();
   return json({ products: result.results });
 }
@@ -55,6 +55,16 @@ export async function POST(request: Request, context: Context) {
     await db.prepare(`INSERT INTO products (id,store_id,category_id,name,slug,description,sku,price_minor,currency,stock_quantity,status,item_type)
       VALUES (?,?,?,?,?,?,?,?,?,?, 'active',?)`)
       .bind(id, storeId, categoryId, name, slug, body.description?.trim() || null, body.sku?.trim() || null, Math.round(price * 100), "XAF", stock, type).run();
+    if (type === "product" && stock < 3) {
+      const owner = await db.prepare("SELECT user_id FROM store_memberships WHERE store_id=? AND role='owner' AND status='active' ORDER BY created_at LIMIT 1")
+        .bind(storeId).first<{ user_id: string }>();
+      const title = stock === 0 ? "Produit créé sans stock" : "Stock initial faible";
+      const message = stock === 0
+        ? `Le produit « ${name} » a été enregistré avec un stock nul et n'apparaîtra pas dans le catalogue public.`
+        : `Le produit « ${name} » commence avec seulement ${stock} unité(s) en stock. Pensez à prévoir un réapprovisionnement.`;
+      await db.prepare("INSERT INTO notifications(id,store_id,user_id,type,title,body,data_json) VALUES(?,?,?,?,?,?,?)")
+        .bind(crypto.randomUUID(), storeId, owner?.user_id || null, stock === 0 ? "stock_out" : "stock_low", title, message, JSON.stringify({ productId: id, productName: name, remaining: stock })).run();
+    }
     return json({ product: { id, name, description: body.description || null, price_minor: Math.round(price * 100), currency: "XAF", stock_quantity: stock, status: "active", item_type: type } }, 201);
   } catch {
     return json({ error: "Impossible d'enregistrer cet article. Vérifiez notamment que le SKU n'est pas déjà utilisé." }, 409);
