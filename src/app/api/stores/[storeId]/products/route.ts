@@ -1,4 +1,5 @@
 import { currentUser, getDb, json } from "@/lib/shop";
+import { sendNewProductPush } from "@/lib/web-push";
 
 export const dynamic = "force-dynamic";
 
@@ -64,6 +65,13 @@ export async function POST(request: Request, context: Context) {
         : `Le produit « ${name} » commence avec seulement ${stock} unité(s) en stock. Pensez à prévoir un réapprovisionnement.`;
       await db.prepare("INSERT INTO notifications(id,store_id,user_id,type,title,body,data_json) VALUES(?,?,?,?,?,?,?)")
         .bind(crypto.randomUUID(), storeId, owner?.user_id || null, stock === 0 ? "stock_out" : "stock_low", title, message, JSON.stringify({ productId: id, productName: name, remaining: stock })).run();
+    }
+    if (type === "product") {
+      try {
+        const store = await db.prepare("SELECT name FROM stores WHERE id=?").bind(storeId).first<{name:string}>();
+        const image = await db.prepare("SELECT id FROM product_images WHERE product_id=? ORDER BY sort_order ASC,created_at ASC LIMIT 1").bind(id).first<{id:string}>();
+        await sendNewProductPush({productId:id,name,priceMinor:Math.round(price*100),currency:"XAF",storeName:store?.name||"Une boutique Myteck Shop",imageUrl:image?"/api/images/"+encodeURIComponent(image.id):"/myteck-logo.jpg"});
+      } catch { /* Push delivery must never make a successful product creation fail. */ }
     }
     return json({ product: { id, name, description: body.description || null, price_minor: Math.round(price * 100), currency: "XAF", stock_quantity: stock, status: "active", item_type: type } }, 201);
   } catch {
