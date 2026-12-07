@@ -1252,3 +1252,16 @@ input,select,textarea{max-width:100%}
  .recent-catalogue .pro-admin-brand{padding:0 6px 12px}
  .recent-catalogue .pro-admin-side-link{display:inline-flex;width:auto;min-height:42px;margin:0 3px;padding:10px 13px;font-size:10px}
 }
+
+/* Prevent long revenue totals from overflowing dashboard metric cards. */
+.workspace-metrics article{min-width:0;overflow:hidden}.workspace-metrics article:nth-child(3) strong{max-width:100%;font-size:clamp(15px,2vw,25px);line-height:1.2;white-space:normal;overflow-wrap:anywhere;word-break:break-word;font-variant-numeric:tabular-nums}
+/* Notification deletion actions and GPS data controls. */
+.notifications-actions .notification-delete-all,.notification-card .notification-delete-one{border-color:#f0d5d5;color:#a33b42;background:#fff}
+.notification-card{min-width:0;flex-wrap:wrap}.notification-card>div{min-width:0;overflow-wrap:anywhere}.notification-card button{flex:0 0 auto}
+.location-workspace-title{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.location-clear-all,.location-clear-one{border:1px solid #f0d5d5;background:#fff;color:#a33b42;border-radius:10px;padding:9px 12px;font-size:10px;font-weight:750;cursor:pointer}
+.location-clear-all:disabled,.location-clear-one:disabled{opacity:.55;cursor:wait}
+.location-order-entry{display:flex;align-items:center;gap:4px;border-bottom:1px solid #f0f1f5}
+.location-order-entry>button:first-child{flex:1;min-width:0;border:0;border-bottom:0}
+.location-order-entry .location-clear-one{padding:7px 8px;font-size:9px;flex:0 0 auto}
+@media(max-width:620px){.workspace-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.workspace-metrics article:nth-child(3) strong{font-size:clamp(13px,4vw,20px)}.workspace-row{flex-wrap:wrap}.notifications-summary{align-items:flex-start;flex-wrap:wrap}.notifications-summary>small{flex-basis:100%;margin-left:0}.notification-card{align-items:flex-start}.location-workspace-title{align-items:flex-start}.location-clear-all{width:100%}}
