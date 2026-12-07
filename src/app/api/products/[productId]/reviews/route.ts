@@ -1,12 +1,13 @@
 import { currentUser, getDb, json } from "@/lib/shop";
 export const dynamic="force-dynamic";
 type Ctx={params:Promise<{productId:string}>};
-export async function GET(_request:Request,ctx:Ctx){
- const {productId}=await ctx.params;const db=await getDb();
+export async function GET(request:Request,ctx:Ctx){
+ const {productId}=await ctx.params;const db=await getDb();const user=await currentUser(request);
  const rows=await db.prepare(`SELECT r.id,r.rating,r.title,r.body,r.created_at,u.full_name AS reviewer_name
  FROM product_reviews r JOIN users u ON u.id=r.user_id WHERE r.product_id=? ORDER BY r.created_at DESC LIMIT 50`).bind(productId).all();
  const summary=await db.prepare("SELECT COUNT(*) AS count,COALESCE(AVG(rating),0) AS average FROM product_reviews WHERE product_id=?").bind(productId).first<{count:number;average:number}>();
- return json({reviews:rows.results,summary});
+ const eligibleOrders=user?await db.prepare("SELECT DISTINCT o.id,o.order_number FROM orders o JOIN order_items oi ON oi.order_id=o.id WHERE o.user_id=? AND o.status=? AND oi.product_id=? ORDER BY o.created_at DESC").bind(user.id,"delivered",productId).all():{results:[]};
+ return json({reviews:rows.results,summary,eligibleOrders:eligibleOrders.results});
 }
 export async function POST(request:Request,ctx:Ctx){
  const user=await currentUser(request);if(!user)return json({error:"Connectez-vous pour déposer un avis."},401);
