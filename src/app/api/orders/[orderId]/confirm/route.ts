@@ -41,14 +41,14 @@ export async function POST(request:Request,ctx:Ctx){
   for (const line of grouped.values()) {
    const remaining = Number(line.stock_quantity) - line.quantity;
    if (remaining === 0) {
-    statements.push(db.prepare("INSERT INTO notifications(id,store_id,user_id,type,title,body,data_json) VALUES(?,?,?,?,?,?,?)")
-     .bind(crypto.randomUUID(), order.store_id, owner?.user_id || null, "stock_out", "Produit en rupture de stock", `Le stock de « ${line.product_name} » est épuisé. Le produit a été retiré automatiquement du catalogue public.`, JSON.stringify({ productId: line.product_id, productName: line.product_name, remaining: 0 })));
+    statements.push(db.prepare("INSERT INTO notifications(id,store_id,user_id,type,title,body,data_json) SELECT ?,?,?,?,?,?,? WHERE EXISTS (SELECT 1 FROM orders WHERE id=? AND status='confirmed' AND invoice_id=?)")
+     .bind(crypto.randomUUID(), order.store_id, owner?.user_id || null, "stock_out", "Produit en rupture de stock", `Le stock de « ${line.product_name} » est épuisé. Le produit a été retiré automatiquement du catalogue public.`, JSON.stringify({ productId: line.product_id, productName: line.product_name, remaining: 0 }), orderId, invoiceId));
    } else if (remaining > 0 && remaining < 3 && owner) {
     const alreadyAlerted = await db.prepare("SELECT id FROM notifications WHERE user_id=? AND type='stock_low' AND data_json LIKE ? LIMIT 1")
      .bind(owner.user_id, `%"productId":"${line.product_id}"%`).first();
     if (!alreadyAlerted) {
-     statements.push(db.prepare("INSERT INTO notifications(id,store_id,user_id,type,title,body,data_json) VALUES(?,?,?,?,?,?,?)")
-      .bind(crypto.randomUUID(), order.store_id, owner.user_id, "stock_low", "Stock bientôt épuisé", `Il ne reste que ${remaining} unité(s) de « ${line.product_name} ». Pensez à réapprovisionner votre boutique.`, JSON.stringify({ productId: line.product_id, productName: line.product_name, remaining })));
+     statements.push(db.prepare("INSERT INTO notifications(id,store_id,user_id,type,title,body,data_json) SELECT ?,?,?,?,?,?,? WHERE EXISTS (SELECT 1 FROM orders WHERE id=? AND status='confirmed' AND invoice_id=?)")
+      .bind(crypto.randomUUID(), order.store_id, owner.user_id, "stock_low", "Stock bientôt épuisé", `Il ne reste que ${remaining} unité(s) de « ${line.product_name} ». Pensez à réapprovisionner votre boutique.`, JSON.stringify({ productId: line.product_id, productName: line.product_name, remaining }), orderId, invoiceId));
     }
    }
   }
