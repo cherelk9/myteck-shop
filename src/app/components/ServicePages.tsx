@@ -116,7 +116,7 @@ export function OrdersPage(){const [orders,setOrders]=useState<Order[]>([]),[err
 export function ProfilePage(){
  const [user,setUser]=useState<User|null>(null),[error,setError]=useState(""),[loading,setLoading]=useState(true);
  useEffect(()=>{api<{user:User}>("/api/auth/me").then(d=>setUser(d.user)).catch(e=>setError(e.message)).finally(()=>setLoading(false))},[]);
- const initials=(user?.full_name||"M").trim().split(/\\s+/).slice(0,2).map(x=>x[0]?.toUpperCase()||"").join("");
+ const initials=(user?.full_name||"M").trim().split(/\s+/).slice(0,2).map(x=>x[0]?.toUpperCase()||"").join("");
  return <section className="service-page profile-page">
   <PageTitle eyebrow="VOTRE UNIVERS PERSONNEL" title="Mon profil" desc="Retrouvez vos informations, vos achats et vos espaces Myteck Shop au même endroit."/>
   {loading?<div className="profile-loading"><span className="myteck-loader-mark">✳</span><span>Préparation de votre espace…</span></div>:error?<div className="panel service-panel"><p>{error}</p><Link className="discover" href="/login">Se connecter ou créer un compte</Link></div>:user&&<>
