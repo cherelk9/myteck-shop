@@ -1,2 +1,3 @@
 import {ServiceShell,MarketplacePage} from "@/app/components/ServicePages";
-export default function Page(){return <ServiceShell><MarketplacePage/></ServiceShell>}
+import {MarketplaceDiscovery} from "@/app/components/CustomerFeatures";
+export default function Page(){return <ServiceShell><MarketplacePage/><MarketplaceDiscovery/></ServiceShell>}
