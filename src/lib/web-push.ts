@@ -15,8 +15,8 @@ export async function sendNewProductPush(input: { productId:string; name:string;
   const rows = await db.prepare("SELECT id,endpoint,subscription_json FROM push_subscriptions").all<{id:string;endpoint:string;subscription_json:string}>();
   const vapid: VapidKeys = { subject:config.VAPID_SUBJECT, publicKey:config.VAPID_PUBLIC_KEY, privateKey:config.VAPID_PRIVATE_KEY };
   const payloadData = JSON.stringify({
-    title:"Nouveau produit sur Myteck Shop",
-    body:input.name+" · "+new Intl.NumberFormat("fr-FR",{style:"currency",currency:input.currency,maximumFractionDigits:0}).format(input.priceMinor/100),
+    title:input.name,
+    body:input.storeName+" · "+new Intl.NumberFormat("fr-FR",{style:"currency",currency:input.currency,maximumFractionDigits:0}).format(input.priceMinor/100),
     productName:input.name,
     priceMinor:input.priceMinor,
     currency:input.currency,
