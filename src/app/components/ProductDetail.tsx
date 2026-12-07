@@ -18,6 +18,7 @@ export default function ProductDetail({productId}:{productId:string}){
  const chosen=(!colors.length&&!sizes.length?parsed.find(x=>x.variant.id===selectedVariantId):parsed.find(x=>(!colors.length||x.options.Couleur===selectedColor)&&(!sizes.length||x.options.Taille===selectedSize)))?.variant;
  const currentPrice=chosen?.price_minor??product?.price_minor??0;
  const colorHex=(name:string)=>colorMap[name.toLocaleLowerCase("fr")]||"#c7cad2";
+ const colorFilter=(name:string)=>{const key=name.toLocaleLowerCase("fr");const filters:Record<string,string>={noir:"brightness(.72) saturate(.7)",blanc:"brightness(1.18) saturate(.55)",rouge:"sepia(.28) saturate(1.7) hue-rotate(320deg)",bleu:"sepia(.22) saturate(1.7) hue-rotate(175deg)",vert:"sepia(.3) saturate(1.7) hue-rotate(75deg)",jaune:"sepia(.32) saturate(1.6) hue-rotate(5deg)",rose:"sepia(.2) saturate(1.6) hue-rotate(285deg)",orange:"sepia(.35) saturate(1.6) hue-rotate(345deg)",gris:"saturate(.35) brightness(.92)",marron:"sepia(.42) saturate(1.25) hue-rotate(340deg)",violet:"sepia(.25) saturate(1.65) hue-rotate(225deg)"};return filters[key]||"none"};
  async function addProduct(){if(!product)return;await addToCart({productId:product.id,storeId:product.store_id,name:product.name,storeName:product.store_name,priceMinor:currentPrice,currency:product.currency,imageUrl:images[0]?.url||null});if(localStorage.getItem("myteck-notification-sound")!=="off")void playShopSound();setCartNotice("Produit ajouté à votre panier. Il est conservé sur cet appareil.");}
  return <main className="product-detail-page">
   <nav className="product-breadcrumb"><Link href="/">Marketplace</Link><span>/</span><span>{product?.category_name||"Produit"}</span></nav>
@@ -27,13 +28,13 @@ export default function ProductDetail({productId}:{productId:string}){
   {!loading&&product&&<>
    <div className="product-detail-grid">
     <section className="product-gallery">
-     <div className="product-hero-image">{images[active]?<><img src={images[active].url} alt={images[active].alt_text||product.name}/><span className="gallery-counter">{active+1} / {images.length}</span></>:<div className="detail-no-image">Photo du produit à venir</div>}</div>
+     <div className="product-hero-image">{images[active]?<><img src={images[active].url} alt={images[active].alt_text||product.name} style={{filter:colorFilter(selectedColor)}}/><span className="gallery-counter">{active+1} / {images.length}</span></>:<div className="detail-no-image">Photo du produit à venir</div>}</div>
      {images.length>1&&<div className="product-thumbnails" aria-label="Galerie du produit">{images.map((im,i)=><button type="button" key={im.id} className={active===i?"selected":""} onClick={()=>setActive(i)} aria-label={`Afficher la photo ${i+1}`}><img src={im.url} alt={im.alt_text||`Photo ${i+1}`}/></button>)}</div>}
      <div className="product-trust-row"><span>✓ Produit présenté par sa boutique</span><span>✓ Stock mis à jour par le vendeur</span></div>
     </section>
     <section className="product-detail-info">
      <p className="detail-store-brand"><img src={`/api/store-logo/${product.store_id}`} alt="" onError={e=>{e.currentTarget.style.display="none"}}/><span>{product.store_name}</span><i>Boutique</i></p>
-     <p className="eyebrow">{product.category_name||"SÉLECTION MYTECK"}</p><h1>{product.name}</h1>
+     <p className="eyebrow">{product.category_name||"SÉLECTION MYTECK"}</p><h1>{product.name}</h1><p className="detail-discovery-note">Une sélection à découvrir, présentée avec soin par votre boutique.</p>
      <div className="detail-price-line"><strong className="detail-price">{money(currentPrice,product.currency)}</strong>{product.compare_at_price_minor&&product.compare_at_price_minor>currentPrice&&<><del>{money(product.compare_at_price_minor,product.currency)}</del><span className="detail-discount">-{Math.round((1-currentPrice/product.compare_at_price_minor)*100)}%</span></>}</div>
      <p className={((chosen?.stock_quantity??product.stock_quantity)>0)?"detail-stock":"detail-stock out"}>{(chosen?.stock_quantity??product.stock_quantity)>0?"● Disponible en stock":"● Indisponible actuellement"}</p>
      <p className="detail-description">{product.description||"Contactez la boutique pour obtenir davantage d’informations sur cet article."}</p>
