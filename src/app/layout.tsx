@@ -8,7 +8,7 @@ export const metadata: Metadata = {
   applicationName: "Myteck Shop",
   manifest: "/manifest.webmanifest",
   appleWebApp: { capable: true, statusBarStyle: "default", title: "Myteck Shop" },
-  icons: { icon: "/icon.svg", apple: "/icon.svg" }
+  icons: { icon: "/myteck-logo.jpg", shortcut: "/myteck-logo.jpg", apple: "/myteck-logo.jpg" }
 };
 export const viewport: Viewport = { themeColor: "#5965e8", width: "device-width", initialScale: 1 };
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
