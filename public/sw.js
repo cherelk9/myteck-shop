@@ -1,8 +1,8 @@
-const VERSION = "myteck-shop-pwa-v2";
-const APP_SHELL = ["/", "/cart", "/manifest.webmanifest", "/icon.svg"];
+const VERSION = "myteck-shop-pwa-v3";
+const APP_SHELL = ["/", "/cart", "/orders", "/notifications", "/profile", "/stores", "/messages", "/m-store", "/create-store", "/login", "/manifest.webmanifest", "/icon.svg"];
 const API_CACHE = "myteck-shop-api-v2";
 self.addEventListener("install", event => {
-  event.waitUntil(caches.open(VERSION).then(cache => cache.addAll(APP_SHELL)).then(() => self.skipWaiting()));
+  event.waitUntil(caches.open(VERSION).then(async cache => { await Promise.allSettled(APP_SHELL.map(path => cache.add(path))); }).then(() => self.skipWaiting()));
 });
 self.addEventListener("activate", event => {
   event.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(key => ![VERSION, API_CACHE].includes(key)).map(key => caches.delete(key)))).then(() => self.clients.claim()));
