@@ -38,6 +38,15 @@ export async function POST(request:Request,ctx:Ctx){
    WHERE store_id=? AND id IN (${ids})
    AND EXISTS (SELECT 1 FROM orders WHERE id=? AND status='confirmed' AND invoice_id=?)`).bind(...params));
   for(const l of stockLines){
+   const remaining=l.stock_quantity-l.quantity;
+   if(l.stock_quantity>=3&&remaining>0&&remaining<3){
+    statements.push(db.prepare("INSERT INTO notifications(id,user_id,type,title,body,data_json) SELECT ?,m.user_id,'stock_low','Stock faible',?,? FROM store_memberships m WHERE m.store_id=? AND m.role='owner' AND m.status='active' AND EXISTS (SELECT 1 FROM orders WHERE id=? AND status='confirmed' AND invoice_id=?)")
+     .bind(crypto.randomUUID(),`Le stock de « ${l.product_name} » est inférieur à 3 unités. Il en reste ${remaining}.`,JSON.stringify({productId:l.product_id,storeId:order.store_id,remaining}),order.store_id,orderId,invoiceId));
+   }
+   if(l.stock_quantity>0&&remaining===0){
+    statements.push(db.prepare("INSERT INTO notifications(id,user_id,type,title,body,data_json) SELECT ?,m.user_id,'stock_out','Produit épuisé',?,? FROM store_memberships m WHERE m.store_id=? AND m.role='owner' AND m.status='active' AND EXISTS (SELECT 1 FROM orders WHERE id=? AND status='confirmed' AND invoice_id=?)")
+     .bind(crypto.randomUUID(),`Le produit « ${l.product_name} » est épuisé. Il a été retiré de l’accueil de votre boutique.`,JSON.stringify({productId:l.product_id,storeId:order.store_id,remaining:0}),order.store_id,orderId,invoiceId));
+   }
    statements.push(db.prepare("INSERT INTO inventory_movements(id,product_id,quantity_delta,reason,reference_id,actor_user_id,store_id) SELECT ?,?,?, 'order_confirmed',?,?,? WHERE EXISTS (SELECT 1 FROM orders WHERE id=? AND status='confirmed' AND invoice_id=?)")
     .bind(crypto.randomUUID(),l.product_id,-l.quantity,orderId,user.id,order.store_id,orderId,invoiceId));
   }
