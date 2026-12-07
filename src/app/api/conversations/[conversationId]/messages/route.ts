@@ -28,7 +28,7 @@ export async function POST(request:Request,ctx:Ctx){
   db.prepare("UPDATE conversations SET last_message_at=datetime('now') WHERE id=? AND status='open'").bind(conversationId),
   db.prepare("DELETE FROM conversation_typing WHERE conversation_id=? AND user_id=?").bind(conversationId,user.id)
  ];
- if(recipient)statements.push(db.prepare("INSERT INTO notifications(id,user_id,type,title,body,data_json) VALUES(?,?,'new_message',?,?,?)").bind(crypto.randomUUID(),recipient,sender==="customer"?"Nouveau message client":"Réponse de la boutique",message.slice(0,120),JSON.stringify({conversationId})));
+ if(recipient)statements.push(db.prepare("INSERT INTO notifications(id,user_id,type,title,body,data_json) VALUES(?,?,'new_message',?,?,?)").bind(crypto.randomUUID(),recipient,sender==="customer"?"Nouveau message client":"Réponse de la boutique",message.slice(0,120),JSON.stringify({conversationId,storeId:conv.store_id})));
  try{await db.batch(statements);}catch{return json({error:"Le message n'a pas pu être envoyé. Réessayez."},500);}
  return json({sent:true},201);
 }
