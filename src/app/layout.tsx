@@ -2,18 +2,19 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import "./customer-features.css";
 
-const brandIcon = "/myteck-logo.jpg?v=20261207";
+const brandIcon = "/icon.svg?v=20261207-store";
+const legacyAppleIcon = "/myteck-logo.jpg?v=20261207-store";
 
 export const metadata: Metadata = {
-  title: "Myteck Shop",
+  title: "Myteck Store",
   description: "Une nouvelle expérience de commerce, simple et élégante.",
-  applicationName: "Myteck Shop",
-  manifest: "/manifest.webmanifest?v=20261207",
-  appleWebApp: { capable: true, statusBarStyle: "default", title: "Myteck Shop" },
+  applicationName: "Myteck Store",
+  manifest: "/manifest.webmanifest?v=20261207-store",
+  appleWebApp: { capable: true, statusBarStyle: "default", title: "Myteck Store" },
   icons: {
-    icon: [{ url: brandIcon, type: "image/jpeg", sizes: "192x192" }],
-    shortcut: [{ url: brandIcon, type: "image/jpeg" }],
-    apple: [{ url: brandIcon, type: "image/jpeg", sizes: "192x192" }]
+    icon: [{ url: brandIcon, type: "image/svg+xml" }],
+    shortcut: [{ url: brandIcon, type: "image/svg+xml" }],
+    apple: [{ url: legacyAppleIcon, type: "image/jpeg", sizes: "192x192" }]
   }
 };
 export const viewport: Viewport = { themeColor: "#5965e8", width: "device-width", initialScale: 1 };
