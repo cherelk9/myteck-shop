@@ -41,7 +41,7 @@ self.addEventListener("notificationclick", event => {
     await self.clients.openWindow(target);
   })());
 });
-\nself.addEventListener("install", event => {
+self.addEventListener("install", event => {
   event.waitUntil(caches.open(VERSION).then(async cache => { await Promise.allSettled(APP_SHELL.map(path => cache.add(path))); }).then(() => self.skipWaiting()));
 });
 self.addEventListener("activate", event => {
