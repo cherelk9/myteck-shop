@@ -1,7 +1,47 @@
-const VERSION = "myteck-shop-pwa-v3";
-const APP_SHELL = ["/", "/discovery", "/cart", "/orders", "/notifications", "/profile", "/stores", "/messages", "/m-store", "/create-store", "/login", "/manifest.webmanifest", "/icon.svg"];
+const VERSION = "myteck-shop-pwa-v5";
+const APP_SHELL = ["/", "/discovery", "/cart", "/orders", "/notifications", "/profile", "/stores", "/messages", "/m-store", "/create-store", "/login", "/manifest.webmanifest", "/icon.svg", "/myteck-logo.jpg"];
 const API_CACHE = "myteck-shop-api-v2";
-self.addEventListener("install", event => {
+
+self.addEventListener("push", event => {
+  let data = {};
+  try { data = event.data ? event.data.json() : {}; } catch {}
+  const title = data.title || "Nouveau produit sur Myteck Shop";
+  const options = {
+    body: data.body || data.productName || "Un nouveau produit vient d’être ajouté.",
+    icon: "/myteck-logo.jpg",
+    badge: "/myteck-logo.jpg",
+    image: data.image || "/myteck-logo.jpg",
+    tag: data.productId ? "myteck-product-" + data.productId : "myteck-new-product",
+    renotify: false,
+    requireInteraction: false,
+    data: { url: data.url || "/discovery", product: data }
+  };
+  event.waitUntil((async () => {
+    const clientsList = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
+    const visible = clientsList.find(client => client.visibilityState === "visible");
+    if (visible) {
+      visible.postMessage({ type: "MYTECK_NEW_PRODUCT", payload: data });
+      return;
+    }
+    await self.registration.showNotification(title, options);
+  })());
+});
+self.addEventListener("notificationclick", event => {
+  event.notification.close();
+  const target = new URL(event.notification.data?.url || "/discovery", self.location.origin).href;
+  event.waitUntil((async () => {
+    const clientsList = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
+    for (const client of clientsList) {
+      if ("focus" in client) {
+        await client.focus();
+        client.navigate(target);
+        return;
+      }
+    }
+    await self.clients.openWindow(target);
+  })());
+});
+\nself.addEventListener("install", event => {
   event.waitUntil(caches.open(VERSION).then(async cache => { await Promise.allSettled(APP_SHELL.map(path => cache.add(path))); }).then(() => self.skipWaiting()));
 });
 self.addEventListener("activate", event => {

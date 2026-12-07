@@ -28,5 +28,9 @@
       "id": "84d59e9facab4743b88767097484c36f"
     }
   ],
-  "account_id": "698e35d8e600bb02ba6d5f832de6d159"
+  "account_id": "698e35d8e600bb02ba6d5f832de6d159",
+  "vars": {
+    "VAPID_PUBLIC_KEY": "BOkfU1AUMEt-ttRQF-imxYA92uWH9AD3o-FQu4EF-1Qx302hDWsXnFDdsIYdJYb7MuNp9NxjFqoILrHzK2iz2nQ",
+    "VAPID_SUBJECT": "https://myteck-shop.cherel-ongouda.workers.dev"
+  }
 }
