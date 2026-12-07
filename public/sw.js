@@ -1,11 +1,11 @@
-const VERSION = "myteck-shop-pwa-v6";
-const APP_SHELL = ["/", "/discovery", "/cart", "/orders", "/notifications", "/profile", "/stores", "/messages", "/m-store", "/create-store", "/login", "/manifest.webmanifest", "/icon.svg", "/myteck-logo.jpg?v=20261207"];
+const VERSION = "myteck-store-pwa-v8";
+const APP_SHELL = ["/", "/discovery", "/cart", "/orders", "/notifications", "/profile", "/stores", "/messages", "/m-store", "/create-store", "/login", "/manifest.webmanifest?v=20261207-store", "/myteck-logo.jpg?v=20261207-store"];
 const API_CACHE = "myteck-shop-api-v2";
 
 self.addEventListener("push", event => {
   let data = {};
   try { data = event.data ? event.data.json() : {}; } catch {}
-  const title = data.title || "Nouveau produit sur Myteck Shop";
+  const title = data.title || "Nouveau produit sur Myteck Store";
   const options = {
     body: data.body || data.productName || "Un nouveau produit vient d’être ajouté.",
     icon: "/myteck-logo.jpg",
