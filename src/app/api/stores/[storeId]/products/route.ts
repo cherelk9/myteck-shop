@@ -16,7 +16,7 @@ export async function GET(request: Request, context: Context) {
   const { storeId } = await context.params;
   if (!await canManage(storeId, user.id)) return json({ error: "Accès refusé." }, 403);
   const db = await getDb();
-  const result = await db.prepare("SELECT id,name,description,sku,price_minor,currency,stock_quantity,status,item_type,created_at FROM products WHERE store_id=? AND status='active' ORDER BY created_at DESC")
+  const result = await db.prepare("SELECT id,name,description,sku,brand,price_minor,currency,stock_quantity,status,item_type,created_at FROM products WHERE store_id=? AND status='active' ORDER BY created_at DESC")
     .bind(storeId).all();
   return json({ products: result.results });
 }

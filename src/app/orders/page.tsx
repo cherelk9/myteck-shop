@@ -1,2 +1,3 @@
 import {ServiceShell,OrdersPage} from "@/app/components/ServicePages";
-export default function Page(){return <ServiceShell><OrdersPage/></ServiceShell>}
+import {OrderEnhancements} from "@/app/components/CustomerFeatures";
+export default function Page(){return <ServiceShell><OrdersPage/><OrderEnhancements/></ServiceShell>}
