@@ -13,7 +13,7 @@ export async function sendNewProductPush(input: { productId:string; name:string;
   const config = env as unknown as PushEnv;
   if (!config.VAPID_PUBLIC_KEY || !config.VAPID_PRIVATE_KEY || !config.VAPID_SUBJECT) return { sent:0, skipped:true };
   const db = await getDb();
-  const rows = await db.prepare("SELECT id,endpoint,subscription_json FROM push_subscriptions").all<{id:string;endpoint:string;subscription_json:string}>();
+  const rows = await db.prepare("SELECT DISTINCT ps.id,ps.endpoint,ps.subscription_json FROM push_subscriptions ps JOIN sessions s ON s.user_id=ps.user_id AND s.expires_at > datetime('now') JOIN users u ON u.id=ps.user_id AND u.is_active=1").all<{id:string;endpoint:string;subscription_json:string}>();
   const vapid: VapidKeys = { subject:config.VAPID_SUBJECT, publicKey:config.VAPID_PUBLIC_KEY, privateKey:config.VAPID_PRIVATE_KEY };
   const payloadData = JSON.stringify({
     title:input.name,
