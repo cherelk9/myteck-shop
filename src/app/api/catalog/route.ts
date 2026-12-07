@@ -11,7 +11,7 @@ export async function GET(request:Request) {
  WHERE p.status='active' AND s.status='active' AND (?=0 OR p.item_type='service' OR p.stock_quantity>0)
  AND (?='' OR p.category_id=?) AND (?='' OR lower(COALESCE(p.brand,''))=lower(?))
  AND (?<=0 OR p.price_minor>=?) AND (?<=0 OR p.price_minor<=?) AND (?=0 OR p.item_type='service' OR p.stock_quantity>0)
- AND (?='' OR lower(p.name) LIKE '%'||lower(?)||'%' OR lower(COALESCE(p.description,'')) LIKE '%'||lower(?)||'%' OR lower(s.name) LIKE '%'||lower(?)||'%' OR lower(COALESCE(p.brand,'')) LIKE '%'||lower(?)||'%')
- ORDER BY p.is_featured DESC,p.created_at DESC LIMIT 100`).bind(available?1:0,category,category,brand,brand,Number.isFinite(min)?min:0,Number.isFinite(min)?min:0,Number.isFinite(max)?max:0,Number.isFinite(max)?max:0,available?1:0,q,q,q,q,q).all();
+ AND (?='' OR lower(p.name) LIKE '%'||lower(?)||'%' OR lower(COALESCE(p.description,'')) LIKE '%'||lower(?)||'%' OR lower(s.name) LIKE '%'||lower(?)||'%' OR lower(COALESCE(p.brand,'')) LIKE '%'||lower(?)||'%' OR lower(COALESCE(c.name,'')) LIKE '%'||lower(?)||'%')
+ ORDER BY p.is_featured DESC,p.created_at DESC LIMIT 100`).bind(available?1:0,category,category,brand,brand,Number.isFinite(min)?min:0,Number.isFinite(min)?min:0,Number.isFinite(max)?max:0,Number.isFinite(max)?max:0,available?1:0,q,q,q,q,q,q).all();
  return json({products:rows.results});
 }
