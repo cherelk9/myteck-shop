@@ -7,9 +7,9 @@ export async function GET(request:Request,ctx:Ctx){
  const owner=await db.prepare("SELECT id FROM stores WHERE id=? AND owner_user_id=?").bind(storeId,user.id).first();
  if(!owner)return json({error:"Seul le propriétaire peut consulter cette boîte de réception."},403);
  const rows=await db.prepare(`SELECT c.id,c.customer_name,c.subject,c.status,c.last_message_at,
-  (SELECT body FROM messages m WHERE m.conversation_id=c.id ORDER BY created_at DESC LIMIT 1) AS last_message,
-  (SELECT COUNT(*) FROM messages m WHERE m.conversation_id=c.id AND m.sender_kind='customer' AND m.read_at IS NULL) AS unread_count
-  FROM conversations c WHERE c.store_id=? ORDER BY c.last_message_at DESC LIMIT 200`).bind(storeId).all();
+  (SELECT body FROM messages m WHERE m.conversation_id=c.id AND m.created_at>datetime('now','-24 hours') ORDER BY created_at DESC LIMIT 1) AS last_message,
+  (SELECT COUNT(*) FROM messages m WHERE m.conversation_id=c.id AND m.sender_kind='customer' AND m.read_at IS NULL AND m.created_at>datetime('now','-24 hours')) AS unread_count
+  FROM conversations c WHERE c.store_id=? AND c.last_message_at>datetime('now','-24 hours') ORDER BY c.last_message_at DESC LIMIT 200`).bind(storeId).all();
  return json({conversations:rows.results});
 }
 export async function POST(request:Request,ctx:Ctx){
